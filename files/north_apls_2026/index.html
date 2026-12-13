@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大北アルプス 2026 完踏記</title>
+<style>
+:root { --u: min(1vw, 1.7777vh); --sec: 20; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #000; color: #fff; font-family: -apple-system, 'Hiragino Sans', 'Helvetica Neue', sans-serif; }
+.deck { position: fixed; inset: 0; }
+.slide { position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease; pointer-events: none; overflow: hidden; background: #0e1a2b; }
+.slide.on { opacity: 1; pointer-events: auto; }
+.slide.on.out { opacity: 0; pointer-events: none; }
+.bg { z-index: 0; position: absolute; inset: 0; background: var(--grad); }
+.bg::after { content: attr(data-hint); position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); text-align: center; font-size: calc(var(--u) * 1.6); line-height: 1.8; color: rgba(255,255,255,.28); white-space: pre-line; }
+.bg.has::after { display: none; }
+.bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1); }
+.slide.on .bg img { animation: zoom calc(var(--sec) * 1s) linear forwards; }
+@keyframes zoom { from { transform: scale(1); } to { transform: scale(1.05); } }
+.shade { z-index: 1; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.82) 0%, rgba(0,0,0,.55) 22%, rgba(0,0,0,0) 48%), linear-gradient(to bottom, rgba(0,0,0,.35), rgba(0,0,0,0) 14%); }
+.chips { z-index: 6; position: absolute; top: calc(var(--u) * 2.2); left: calc(var(--u) * 2.6); right: calc(var(--u) * 2.6); display: flex; gap: calc(var(--u) * .9); align-items: center; }
+.chip { background: rgba(10,16,28,.8); border-radius: 99px; padding: calc(var(--u) * .5) calc(var(--u) * 1.3); font-size: calc(var(--u) * 1.15); letter-spacing: .02em; white-space: nowrap; }
+.book { position: absolute; z-index: 5; left: calc(var(--u) * 2.2); bottom: calc(var(--u) * 1.5); font-size: calc(var(--u) * 1.25); font-weight: 600; letter-spacing: .08em; color: rgba(255,255,255,.62); text-shadow: 0 1px 6px rgba(0,0,0,.7); pointer-events: none; }
+.book span { margin-left: .9em; font-weight: 500; letter-spacing: .04em; opacity: .85; }
+.chip.sec { background: rgba(255,255,255,.2); color: rgba(255,255,255,.9); }
+.chip.dur { display: none; }
+.chip.sp { flex: 1; background: none; padding: 0; }
+.playbtn { border: 0; color: #fff; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: .6em; }
+.playbtn:hover { background: rgba(255,255,255,.28); }
+/* 自動再生中はタイマーに ▶ を付けて文字を黄色にする（ボタンは押すと起きること、タイマーは状態を表す） */
+.tm.run { color: #fbbf24; }
+/* 2ページ目以降は、再生・時間・ページを常に半透過にし、マウスを乗せたときだけはっきり出す */
+.slide:not(.first) .chips .chip:not(.sp) { opacity: .6; transition: opacity .2s; }
+.slide:not(.first) .chips .chip:not(.sp):hover { opacity: 1; }
+.tm.run::before { content: '▶'; margin-right: .5em; }
+.playbtn { box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
+.playbtn .ico { color: #fff; font-size: 1.05em; line-height: 1; }
+.text { z-index: 2; position: absolute; left: calc(var(--u) * 2.6); right: calc(var(--u) * 2.6); bottom: calc(var(--u) * 3.6); }
+.part { position: absolute; left: 0; right: 0; bottom: 0; opacity: 0; transform: translateY(calc(var(--u) * .8)); transition: opacity .5s ease, transform .5s ease; }
+.part.on { opacity: 1; transform: none; }
+.text h1 { font-size: calc(var(--u) * 3.3); line-height: 1.25; font-weight: 800; text-shadow: 0 2px 14px rgba(0,0,0,.65); margin-bottom: calc(var(--u) * 1.1); }
+.text li { list-style: none; position: relative; padding-left: calc(var(--u) * 1.6); font-size: calc(var(--u) * 1.75); line-height: 1.6; text-shadow: 0 1px 8px rgba(0,0,0,.7); color: rgba(255,255,255,.93); }
+.text li::before { content: '•'; position: absolute; left: 0; color: #8ab4ff; }
+.bar { z-index: 2; position: absolute; left: 0; bottom: 0; height: calc(var(--u) * .35); width: 100%; background: rgba(255,255,255,.18); }
+.slide:last-child .bar { display: none; }
+.bar i { display: block; height: 100%; width: 0; background: rgba(255,255,255,.9); }
+.hint { position: fixed; right: calc(var(--u) * 2.6); bottom: calc(var(--u) * 1); font-size: calc(var(--u) * .95); color: rgba(255,255,255,.35); z-index: 5; }
+
+/* 表紙: 0-5s タイトルが中央に表示 → 5.2s 左下へ移動 → 7s〜 目次が右から出る */
+.cv-bg { position: absolute; inset: 0; background: radial-gradient(120% 90% at 25% 15%, #17264a 0%, #0b1220 62%); }
+.cv-trk { position: absolute; z-index: 1; left: 47%; top: 8%; width: 20%; height: 86%; }
+.cv-trk svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.cv-trk path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 7; }
+.slide.on .cv-trk path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: cv-draw .6s ease-out both; }
+@keyframes cv-draw { to { stroke-dashoffset: 0; } }
+.cv-trk circle { fill: #fff; }
+.cv-trk circle.ring { fill: none; stroke: rgba(255,255,255,.6); stroke-width: 5; }
+.cv-title { position: absolute; z-index: 3; left: calc(var(--u) * 2.6); top: calc(100% - var(--u) * 3.6); transform: translate(0, -100%); }
+.cv-title h1 { font-size: calc(var(--u) * 3.3); line-height: 1.25; font-weight: 800; text-shadow: 0 2px 16px rgba(0,0,0,.85); margin-bottom: calc(var(--u) * .8); }
+.cv-title p.nm { margin-top: calc(var(--u) * .6); font-size: calc(var(--u) * 2.6); font-weight: 700; letter-spacing: .06em; }
+.cv-title p { font-size: calc(var(--u) * 2.4); line-height: 1.5; color: rgba(255,255,255,.95); text-shadow: 0 1px 10px rgba(0,0,0,.85); }
+.slide.on .cv-title { animation: cv-move 1.4s cubic-bezier(.6,0,.2,1) 5.2s both; }
+@keyframes cv-move {
+  from { left: 50%; top: 50%; transform: translate(-50%, -50%) scale(1.7); }
+  to { left: calc(var(--u) * 2.6); top: calc(100% - var(--u) * 3.6); transform: translate(0, -100%) scale(1); }
+}
+.cv-toc { position: absolute; z-index: 3; right: calc(var(--u) * 3); top: 50%; transform: translateY(-50%); width: calc(var(--u) * 27); }
+.cv-toc .hd { font-size: calc(var(--u) * 2.4); letter-spacing: .3em; color: rgba(255,255,255,.8); margin-bottom: calc(var(--u) * 1.4); }
+.cv-toc li { list-style: none; padding: calc(var(--u) * .9) calc(var(--u) * 2); margin-bottom: calc(var(--u) * 1.2); border-left: calc(var(--u) * .5) solid var(--c); background: rgba(11,18,32,.7); }
+.cv-toc .n { font-size: calc(var(--u) * 2.4); font-weight: 800; color: var(--c); margin-right: calc(var(--u) * 1.4); }
+.cv-toc .t { font-size: calc(var(--u) * 3.2); font-weight: 800; }
+.cv-toc .s { display: block; font-size: calc(var(--u) * 2.2); line-height: 1.4; color: rgba(255,255,255,.85); margin-top: calc(var(--u) * .4); }
+.slide.on .cv-toc .hd, .slide.on .cv-toc li { animation: cv-slide .9s ease both; animation-delay: var(--d); }
+@keyframes cv-slide { from { opacity: 0; transform: translateX(calc(var(--u) * 6)); } to { opacity: 1; transform: none; } }
+
+/* 全体像: 地理院タイル + 軌跡 + フェーズ + 数字 */
+.ov-map, .ov-shade, .ov-stage { position: absolute; left: 50%; top: 50%; margin: calc(var(--u) * -28.125) 0 0 calc(var(--u) * -50); width: calc(var(--u) * 100); height: calc(var(--u) * 56.25); }
+.ov-map { z-index: 0; overflow: visible; }
+.ov-map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ov-shade { z-index: 1; background: linear-gradient(to right, rgba(8,14,26,.38) 0%, rgba(8,14,26,.38) 45%, rgba(8,14,26,.82) 100%); }
+/* 16:9 より縦長の画面でも暗さが上下に続くよう、影の高さを画面の外まで延ばす（グラデーションは横方向のみ） */
+.ov-shade { top: 50%; height: 200vh; margin-top: -100vh; }
+/* 16:9 より横長の画面でも暗さが左右に続くよう、影を枠外へ延ばす */
+.ov-shade::before, .ov-shade::after { content: ''; position: absolute; top: 0; bottom: 0; width: 100vw; }
+.ov-shade::before { right: 100%; background: rgba(8,14,26,.38); }
+.ov-shade::after { left: 100%; background: rgba(8,14,26,.82); }
+.ov-trk path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ov-trk .lo { stroke: rgba(5,10,20,.85); stroke-width: 9; }
+.ov-trk .hi { stroke-width: 5.5; }
+.slide.on .ov-trk path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: cv-draw var(--dd, .6s) ease-out both; animation-delay: var(--d); }
+.ov-trk circle { stroke: rgba(5,10,20,.9); stroke-width: 1.5; fill: #fff; }
+.ov-trk circle.st { r: 8; stroke-width: 3; }
+.ov-trk circle.pk { r: 3.6; }
+.slide.on .ov-trk circle.pk { animation: ov-fade .8s ease both; animation-delay: var(--d); }
+@keyframes ov-fade { from { opacity: 0; } to { opacity: 1; } }
+.ov-stage { z-index: 3; pointer-events: none; }
+.ov-head { position: absolute; left: calc(var(--u) * 41); right: calc(var(--u) * 3); top: calc(var(--u) * 5.2); font-size: calc(var(--u) * 3.2); font-weight: 800; line-height: 1.2; white-space: nowrap; text-shadow: 0 2px 14px rgba(0,0,0,.7); }
+.ov-ph { position: absolute; left: calc(var(--u) * 41); right: calc(var(--u) * 3); top: calc(var(--u) * 10.8); list-style: none; }
+.ov-ph li { height: calc(var(--u) * 7.4); margin-bottom: calc(var(--u) * .9); padding: calc(var(--u) * .8) calc(var(--u) * 1.8); border-left: calc(var(--u) * .5) solid var(--c); background: rgba(11,18,32,.72); }
+.ov-ph .a { font-size: calc(var(--u) * 2.3); font-weight: 800; line-height: 1.25; white-space: nowrap; }
+.ov-ph .a em { font-style: normal; color: var(--c); margin-right: calc(var(--u) * 1); }
+.ov-ph .b { font-size: calc(var(--u) * 2.1); line-height: 1.3; color: rgba(255,255,255,.88); }
+.slide.on .ov-ph li { animation: cv-slide .9s ease both; animation-delay: var(--d); }
+.ov-st { position: absolute; left: calc(var(--u) * 41); right: calc(var(--u) * 3); top: calc(var(--u) * 46.4); display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: calc(var(--u) * 1); }
+.ov-st .v { font-size: calc(var(--u) * 3.6); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; text-shadow: 0 2px 12px rgba(0,0,0,.7); }
+.ov-st .v small { font-size: .5em; margin-left: .15em; font-weight: 700; }
+.ov-st .l { font-size: calc(var(--u) * 1.8); line-height: 1.3; color: rgba(255,255,255,.88); }
+.slide.on .ov-st > div { animation: ov-fade 1s ease both; animation-delay: var(--d); }
+.ov-credit { position: absolute; left: calc(var(--u) * 2); bottom: calc(var(--u) * 1); font-size: calc(var(--u) * 1.1); color: rgba(255,255,255,.55); }
+
+/* 日別: 全体像の地図から対象の日へズーム → 右に写真・数字・出来事 */
+.slide.on .ov-zoom { animation: ov-zoom 1.8s cubic-bezier(.55,0,.25,1) .8s both; }
+@keyframes ov-zoom { from { transform: var(--t0); } to { transform: var(--t1); } }
+.ov-zoom { transform-origin: 0 0; transform: var(--t1); }
+.slide.on .ov-hires { animation: ov-fade .8s ease 1.9s both; }
+/* 最後に引いて見せる動き（s.zoomOut）: 室堂に着いたあと全体を引き、信濃大町まで線を結ぶ。--zo = 引き始める時刻 */
+@keyframes ov-zpan { from { transform: var(--t2); } to { transform: var(--t3); } }
+@keyframes ov-zout { from { transform: var(--t1); } to { transform: var(--t2); } }
+@keyframes ov-sw-out { from { stroke-width: var(--w1); r: var(--w1); } to { stroke-width: var(--w2); r: var(--w2); } }
+@keyframes ov-fadeout { to { opacity: 0; } }
+.slide.on .ov-zoom.zout { animation: ov-zoom 1.8s cubic-bezier(.55,0,.25,1) .8s both, ov-zout 1.8s cubic-bezier(.55,0,.25,1) var(--zo) forwards, ov-zpan 1.8s cubic-bezier(.55,0,.25,1) var(--zp) forwards; }
+.slide.on.zout .ov-sw { animation: ov-sw 1.8s cubic-bezier(.55,0,.25,1) .8s both, ov-sw-out 1.8s cubic-bezier(.55,0,.25,1) var(--zo) forwards, ov-sw-exit .9s ease var(--zx) forwards; }
+.slide.on.zout .ov-sw.ct-leg { animation: ov-sw 1.8s cubic-bezier(.55,0,.25,1) .8s both, ct-paint .9s ease var(--rd) both, ov-sw-out 1.8s cubic-bezier(.55,0,.25,1) var(--zo) forwards, ct-unpaint .9s ease var(--zx) forwards, ov-sw-exit .9s ease var(--zx) forwards; }
+@keyframes ct-unpaint { to { stroke: var(--gy); } }
+@keyframes ov-sw-exit { from { stroke-width: var(--w2); } to { stroke-width: var(--w3); } }
+.slide.on.zout .zx { animation: ov-fadeout .9s ease var(--zx) forwards; }
+.slide.on.zout .lbls-old { animation: ov-fadeout .6s ease var(--zo) forwards; }
+.slide.on .zn { animation: ov-fade .6s ease var(--d) both; }
+.slide.on .carry { animation: ov-fadeout .8s ease var(--cz) forwards; }
+.slide.on .ov-zoom text.carry-t { animation: none; }
+.slide.on .ov-dim { animation: ov-dim 1.8s ease .8s both; }
+/* still: アニメーションなしで最終状態を最初から出す */
+.slide.on.still *, .slide.on.still *::before, .slide.on.still *::after { animation: none !important; }
+.slide.on.still .ov-trk path { stroke-dashoffset: 0; }
+@keyframes ov-dim { from { opacity: 1; } to { opacity: .2; } }
+.ov-dim { opacity: .2; }
+.slide.on .ov-sw { animation: ov-sw 1.8s cubic-bezier(.55,0,.25,1) .8s both; }
+.slide.on .ov-sw.ct-leg { animation: ov-sw 1.8s cubic-bezier(.55,0,.25,1) .8s both, ct-paint .9s ease var(--rd) both; }
+/* Day 1: ズーム中に全体図の色→灰色へ変わる間は下の灰色の線だけ見せ、灰色になった後に CT比の線片を重ねる */
+.slide.on .ov-sw.ct-leg.ct-vis { animation: ov-sw 1.8s cubic-bezier(.55,0,.25,1) .8s both, ct-paint .9s ease var(--rd) both, ct-vis .01s linear 1.7s both; }
+@keyframes ct-vis { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ct-paint { from { stroke: var(--from); } }
+@keyframes ov-sw { from { stroke-width: var(--w0); r: var(--w0); } to { stroke-width: var(--w1); r: var(--w1); } }
+.ov-zoom .lo, .ov-zoom .hi { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: var(--w1); }
+.ov-zoom .lo { stroke: rgba(5,10,20,.92); }
+.ov-veil, .ov-veilst { fill: rgba(8,14,26,.45); }
+.ov-dimst { opacity: .2; }
+.slide.on .ov-veil { animation: ov-fade 1.8s ease .8s both; }
+.ov-zoom circle.st { stroke: rgba(5,10,20,.9); fill: #fff; }
+.ov-zoom path.pk { fill: none; stroke-linecap: round; stroke-width: var(--w1); }
+.ov-zoom circle.st { r: var(--w1); }
+.ov-zoom path.pk.o { stroke: rgba(5,10,20,.9); }
+.ov-zoom path.pk.i { stroke: #fff; }
+.ov-zoom path.ld { fill: none; stroke-linecap: round; stroke-width: var(--w1); }
+.ov-zoom path.ld.o { stroke: rgba(5,10,20,.9); }
+.ov-zoom path.ld.i { stroke: #fff; }
+.ov-zoom text { font-weight: 800; }
+.ov-zoom text { stroke: none; }
+.ov-zoom text.o { fill: rgb(5,10,20); }
+.ov-zoom text.f { fill: #fff; }
+.slide.on .ov-zoom text { animation: ov-fade .8s ease 2.4s both; }
+.ov-pn { position: absolute; z-index: 3; }
+.ov-photo { position: absolute; left: calc(var(--u) * 46); top: calc(var(--u) * 10.8); width: calc(var(--u) * 30); height: calc(var(--u) * 18); background: linear-gradient(160deg, #1b2a41, #324a5f); border: calc(var(--u) * .3) solid #f3f1ea; box-shadow: 0 .6cqw 2cqw rgba(0,0,0,.5); transform: rotate(-1.2deg); overflow: hidden; }
+.ov-photo::after { content: attr(data-hint); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; font-size: calc(var(--u) * 1.5); line-height: 1.8; color: rgba(255,255,255,.35); white-space: pre-line; }
+.ov-photo.has::after { display: none; }
+.ov-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.slide.on .ov-photo { animation: ov-photo .9s ease 2.6s both; }
+@keyframes ov-photo { from { opacity: 0; transform: translateY(calc(var(--u) * 2)) rotate(-1.2deg); } to { opacity: 1; transform: rotate(-1.2deg); } }
+.dy-st1 { position: absolute; left: calc(var(--u) * 46); right: calc(var(--u) * 3); top: calc(var(--u) * 10.4); display: flex; gap: calc(var(--u) * 2.2); align-items: baseline; white-space: nowrap; text-shadow: 0 2px 12px rgba(0,0,0,.7); }
+.dy-st1 .v { font-size: calc(var(--u) * 3); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.dy-st1 .v small { font-size: .5em; margin-left: .15em; font-weight: 700; }
+.dy-st1 .l { margin-left: calc(var(--u) * .5); font-size: calc(var(--u) * 1.5); color: rgba(255,255,255,.88); }
+.slide.on .dy-st1 > div { animation: ov-fade 1s ease both; animation-delay: var(--d); }
+.slide.on .dy-title { animation: ov-fade .8s ease both; animation-delay: var(--d); }
+.ph { position: absolute; left: calc(var(--u) * 46); top: calc(var(--u) * 16.4); width: calc(var(--u) * 51); height: calc(var(--u) * 35); }
+.ph-i { position: absolute; inset: 0; background: linear-gradient(160deg, #1b2a41, #324a5f); border: calc(var(--u) * .3) solid #f3f1ea; box-shadow: 0 4px 12px rgba(0,0,0,.5); overflow: hidden; }
+.ph-i::after { content: attr(data-hint); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; font-size: calc(var(--u) * 1.5); line-height: 1.8; color: rgba(255,255,255,.35); white-space: pre-line; }
+.ph-i.has::after { display: none; }
+.ph-i img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--op, 50% 50%); }
+.slide.on .ph-i, .slide.on .it-ph .ph-i { will-change: transform, opacity; backface-visibility: hidden; }
+.slide.on .ph-i { animation: ph-drop .8s cubic-bezier(.2,.8,.3,1.15) var(--d) both; }
+/* 自己紹介: 左に文章、右に写真3枚（1枚目を大きく） */
+/* 横長の画面では 16:9 の配置ごと中央に寄せる（16:9 では left = 3.2u） */
+.it-text { z-index: 2; position: absolute; left: calc(50% - var(--u) * 46.8); width: calc(var(--u) * 58); top: calc(var(--u) * 6.4); }
+.it-text .sec { font-size: calc(var(--u) * 1.4); letter-spacing: .12em; color: #8ab4ff; margin-bottom: calc(var(--u) * .8); }
+.it-text h1 { font-size: calc(var(--u) * 2.9); line-height: 1.3; font-weight: 800; text-shadow: 0 2px 14px rgba(0,0,0,.65); margin-bottom: calc(var(--u) * 2.2); }
+.it-text h1 small { margin-left: calc(var(--u) * 1.6); font-size: calc(var(--u) * 1.7); font-weight: 600; color: rgba(255,255,255,.85); }
+.it-text li { list-style: none; position: relative; padding-left: calc(var(--u) * 1.5 + .45em); text-indent: -.45em; margin-bottom: calc(var(--u) * 1.1); font-size: calc(var(--u) * 1.95); line-height: 1.4; color: rgba(255,255,255,.93); text-shadow: 0 1px 8px rgba(0,0,0,.7); }
+.it-text li::before { content: '•'; position: absolute; left: 0; text-indent: 0; color: #8ab4ff; }
+.it-text li b { color: #ffd27a; font-weight: 800; }
+/* 写真: 1枚ずつ机に置かれるように落ちてきて散らばる。置き場所は --dx/--dy/--dr、置く時刻は --d */
+/* 写真も同じく中央基準（16:9 では left = 59u） */
+.it-ph { z-index: 2; position: absolute; left: calc(50% + var(--u) * 11); width: calc(var(--u) * 30); top: 50%; height: calc(var(--u) * 20); transform: translateY(-50%); }
+.it-ph .ph-i { border-width: calc(var(--u) * .45); box-shadow: 0 4px 12px rgba(0,0,0,.5); transform: translate(var(--dx), var(--dy)) rotate(var(--dr)) scale(var(--ds, 1)); }
+.slide.on .it-ph .ph-i { animation: ph-drop .8s cubic-bezier(.2,.8,.3,1.15) var(--d) both; }
+@keyframes ph-drop { from { opacity: 0; transform: translate(var(--dx), calc(var(--dy) - 12%)) rotate(calc(var(--dr) + 9deg)) scale(calc(var(--ds, 1) * 1.25)); } to { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(var(--dr)) scale(var(--ds, 1)); } }
+/* wide: 写真1枚を 3:2 の枠で固定で置く（左右は切る。少し傾けて右端は画面から少しはみ出す。16:9 では left = 56u） */
+.it-ph.wide { left: calc(50% + var(--u) * 6); width: calc(var(--u) * 47); height: calc(var(--u) * 31.3); transform: translateY(-50%) rotate(-3deg); }
+/* 中の写真は枠の傾きを打ち消して水平に見せる（回した角が見えないよう少し拡大） */
+.it-ph.wide img { object-position: 58% 50%; transform: rotate(5deg) scale(1.13); }
+/* shots: 縦長のスクリーンショットを2枚、少し重ねて置く（16:9 では left = 55u） */
+.it-ph.shots { left: calc(50% + var(--u) * 5); width: calc(var(--u) * 44); height: calc(var(--u) * 36); }
+.it-ph.shots .ph-i { inset: auto; top: 0; height: calc(var(--u) * 27); }
+.it-ph.shots .ph-i:nth-child(1) { left: 0; width: calc(var(--u) * 24.4); z-index: 1; }
+.it-ph.shots .ph-i:nth-child(2) { left: calc(var(--u) * 16.2); top: calc(var(--u) * 9); width: calc(var(--u) * 27.8); z-index: 2; }
+/* dpg: 表と箇条書きだけのデータページ（日別行動データ・答え合わせ） */
+.dpg { position: absolute; left: calc(var(--u) * 3.2); right: calc(var(--u) * 3.2); top: calc(var(--u) * 2.8); color: #fff; }
+.dpg .sec { font-size: calc(var(--u) * 1.4); letter-spacing: .12em; color: #8ab4ff; margin-bottom: calc(var(--u) * .6); }
+.dpg h1 { margin: 0 0 calc(var(--u) * .8); font-size: calc(var(--u) * 2.6); line-height: 1.3; font-weight: 800; text-shadow: 0 2px 14px rgba(0,0,0,.5); }
+.dpg .lead { margin: 0 0 calc(var(--u) * 1.4); font-size: calc(var(--u) * 1.9); text-shadow: 0 1px 8px rgba(0,0,0,.7); }
+.dpg .lead b { color: #7ee2a8; } .dpg .lead i { font-style: normal; color: #ffd27a; font-weight: 800; }
+.dpg table { width: 100%; border-collapse: collapse; font-size: calc(var(--u) * 1.3); font-variant-numeric: tabular-nums; }
+.dpg th { text-align: right; padding: calc(var(--u) * .1) calc(var(--u) * 1.2); color: #8ab4ff; font-weight: 700; border-bottom: calc(var(--u) * .2) solid rgba(138,180,255,.6); }
+.dpg td { text-align: right; padding: calc(var(--u) * .04) calc(var(--u) * 1.2); border-bottom: 1px solid rgba(255,255,255,.14); }
+.dpg th:nth-child(-n+3), .dpg td:nth-child(-n+3) { text-align: left; }
+.dpg td:first-child { font-weight: 800; color: #ffd27a; }
+.dpg tr.rest td { color: rgba(255,255,255,.62); }
+.dpg tr.sep td { text-align: center; font-size: calc(var(--u) * 1.4); color: rgba(255,255,255,.62); background: rgba(255,255,255,.07); padding: calc(var(--u) * .08); font-weight: 400; }
+.dpg .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 2.4); }
+.dpg h2 { margin: 0 0 calc(var(--u) * .5); font-size: calc(var(--u) * 2); font-weight: 800; }
+.dpg .row { display: flex; align-items: baseline; gap: calc(var(--u) * 1.4); font-size: calc(var(--u) * 1.8); line-height: 1.5; text-shadow: 0 1px 8px rgba(0,0,0,.7); }
+.dpg .row .v { width: calc(var(--u) * 4.6); text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dpg .fast .v, .dpg .fast h2 { color: #7ee2a8; } .dpg .slow .v, .dpg .slow h2 { color: #ffd27a; }
+.dpg .card { padding: calc(var(--u) * 1) calc(var(--u) * 1.6); border-radius: calc(var(--u) * 1); background: rgba(255,255,255,.08); border-left: calc(var(--u) * .35) solid; }
+.dpg .card.g { border-color: #7ee2a8; } .dpg .card.a { border-color: #ffd27a; }
+.dpg .card ul { margin: 0; padding: 0; list-style: none; }
+.dpg .card li { position: relative; padding-left: 1.1em; font-size: calc(var(--u) * 1.65); line-height: 1.5; text-shadow: 0 1px 8px rgba(0,0,0,.7); }
+.dpg .card li::before { content: '•'; position: absolute; left: 0; color: #8ab4ff; }
+/* vidph: 画面は動画、PDF は特徴的なキャプチャ2枚 */
+.it-ph.vidph { left: calc(50% + var(--u) * 17); width: calc(var(--u) * 21.1); top: calc(var(--u) * 5.6); height: calc(var(--u) * 47); transform: none; display: flex; gap: calc(var(--u) * 1.6); }
+.it-ph.vidph:has(.vid-shot) { left: calc(50% - var(--u) * 1.5); width: calc(var(--u) * 43.8); }
+.it-ph.vidph .vid-shot { width: calc(var(--u) * 21.1); height: 100%; display: block; border-radius: calc(var(--u) * 1.4); box-shadow: 0 8px 30px rgba(0,0,0,.6); background: #fafaf8; object-fit: cover; object-position: top; }
+.it-ph.vidph video { width: 100%; height: 100%; display: block; border-radius: calc(var(--u) * 1.4); box-shadow: 0 8px 30px rgba(0,0,0,.6); background: #fafaf8; }
+.vid-stills { display: none; }
+/* cycle: アプリ画面のキャプチャ（縦長 5:7）を同じ位置に重ね、数秒ごとに切り替える */
+.it-text.cy { width: calc(var(--u) * 42); }
+.it-ph.cycle { left: calc(50% + var(--u) * 13); width: calc(var(--u) * 34.3); top: calc(var(--u) * 5.4); height: calc(var(--u) * 48); transform: none; }
+.it-ph.cycle .ph-i { inset: 0; transform: none; }
+.it-ph.cycle .cap { padding: calc(var(--u) * .8) calc(var(--u) * 1); font-size: calc(var(--u) * 2); font-weight: 700; background: rgba(0,0,0,.78); text-align: center; }
+.slide.on .it-ph.cycle .ph-i { animation: ov-fade .5s ease var(--d) both; }
+.slide.on .it-ph.cycle .ph-i.ce { animation: ov-fade .5s ease var(--d) both, ov-fadeout .5s ease var(--e) forwards; }
+/* doc: 資料ページ（キャプチャを画面いっぱいに並べる） */
+.doc-lbl { z-index: 3; position: absolute; left: calc(50% - var(--u) * 46.8); top: calc(var(--u) * 1.4); font-size: calc(var(--u) * 1.4); letter-spacing: .12em; color: #8ab4ff; }
+.doc-shots { position: absolute; left: 0; right: 0; top: calc(var(--u) * 4.2); display: flex; align-items: flex-start; justify-content: center; gap: calc(var(--u) * 1.6); }
+.doc-shots img { display: block; box-shadow: 0 6px 24px rgba(0,0,0,.55); background: #fafaf8; }
+.doc-stack { display: flex; flex-direction: column; gap: calc(var(--u) * 3.6); }
+.doc-stack img { width: 100%; height: auto; }
+/* it-part: intro を前半・後半などの段に分けたときの1段。再生位置に合わせて入れ替わる */
+.it-part { position: absolute; inset: 0; opacity: 0; transition: opacity .6s ease; }
+.it-part.on { opacity: 1; }
+/* ルート図: 写真の代わりに地図と軌跡を縦長の枠で出す。軌跡はフェーズごとの色で順に描く */
+.it-ph.map { left: calc(50% + var(--u) * 14); width: calc(var(--u) * 33); top: calc(var(--u) * 5.2); height: calc(var(--u) * 46); transform: none; }
+.it-ph.map .ph-i svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.it-ph .ph-i.map-i { transform: none; }
+.slide.on .ov-lk .lkc { stroke-dasharray: 1; stroke-dashoffset: 1; animation: cv-draw 1.2s ease-in-out both, lk-on 0s linear both; animation-delay: var(--d), var(--d); }
+@keyframes lk-on { from { opacity: 0; } to { opacity: 1; } }
+.slide.on .ov-lk .lkh { animation: ov-fade .3s ease both; animation-delay: calc(var(--d) + 1.05s); }
+.slide.on .it-ph .ph-i.map-i { animation: ph-drop .8s cubic-bezier(.2,.8,.3,1.15) var(--d) both; }
+/* desk: 計画の紙を机に次々と投げ置く段。紙は傾けて散らし、量で見せる */
+.desk-sec { z-index: 3; position: absolute; left: calc(var(--u) * 3.2); top: calc(var(--u) * 2.6); font-size: calc(var(--u) * 1.4); letter-spacing: .12em; color: #8ab4ff; }
+.desk { position: absolute; inset: 0; }
+.desk .doc { z-index: 2; position: absolute; width: calc(var(--u) * 50); height: calc(var(--u) * 32); opacity: 0; transform: rotate(var(--r)); overflow: hidden; border: 1px solid rgba(0,0,0,.1); color: #2b2a26; box-shadow: 0 2px 6px rgba(0,0,0,.4);
+  background-color: #f6f2e7;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .36 0 0 0 0 .25 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(135deg, rgba(255,255,255,.55), rgba(120,100,60,.07)); }
+.slide.on .desk .doc { animation: toss .3s cubic-bezier(.2, .9, .3, 1) var(--t) both; }
+@keyframes toss {
+  from { opacity: 0; transform: translateY(calc(var(--u) * -14)) rotate(calc(var(--r) + var(--ra))) scale(1.12); box-shadow: 0 18px 36px rgba(0,0,0,.45); }
+  to   { opacity: 1; transform: rotate(var(--r)); box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+}
+.desk .doc .pg { position: absolute; inset: 0; padding: calc(var(--u) * 1.4); font-size: calc(var(--u) * 1.2); line-height: 1.5; }
+.desk .doc .pg b { display: block; font-size: calc(var(--u) * 2.1); margin-bottom: calc(var(--u) * .8); }
+.desk .doc .pg i { display: block; height: calc(var(--u) * 1.5); margin-bottom: calc(var(--u) * .7); background: repeating-linear-gradient(90deg, #cbc4b0 0 calc(var(--u) * 6), transparent calc(var(--u) * 6) calc(var(--u) * 6.6)); }
+.desk .doc .pg i.hl { background: repeating-linear-gradient(90deg, #c9c2ae 0 calc(var(--u) * 6), transparent calc(var(--u) * 6) calc(var(--u) * 6.6)), linear-gradient(rgba(255,214,70,.65), rgba(255,214,70,.65)); background-size: auto, 62% 100%; background-repeat: repeat-x, no-repeat; }
+.desk .doc img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.desk .doc.pic { width: calc(var(--u) * 40); height: calc(var(--u) * 64); }
+.desk .doc.pic img { object-fit: cover; object-position: 0 0; }
+.desk .doc.has .pg { display: none; }
+.desk .doc.dogear::before { content: ''; z-index: 1; position: absolute; right: 0; top: 0; width: calc(var(--u) * 3); height: calc(var(--u) * 3); background: linear-gradient(225deg, #2b3a4e 0 50%, #d8d0ba 50% 100%); box-shadow: calc(var(--u) * -.1) calc(var(--u) * .1) calc(var(--u) * .3) rgba(0,0,0,.28); }
+.desk .doc.holes::after { content: ''; position: absolute; left: calc(var(--u) * .8); top: 0; bottom: 0; width: calc(var(--u) * 1.2); background: radial-gradient(circle at 50% 50%, rgba(33,42,56,.9) 0 calc(var(--u) * .42), transparent calc(var(--u) * .5)) center / calc(var(--u) * 1.2) calc(var(--u) * 8.5) repeat-y; }
+.desk .doc.holes .pg { padding-left: calc(var(--u) * 3.4); }
+.desk .doc.staple::after { content: ''; position: absolute; left: calc(var(--u) * 1.4); top: calc(var(--u) * 1.1); width: calc(var(--u) * 2.4); height: calc(var(--u) * .4); transform: rotate(-35deg); background: linear-gradient(#b9c0c8, #7e8791); box-shadow: 0 1px 1px rgba(0,0,0,.4); }
+/* PDF 用: 資料1枚を1ページに大きく出す */
+.desk-page { position: absolute; inset: 0; }
+.desk-page .doc.full { position: absolute; left: calc(var(--u) * 3.2); top: calc(var(--u) * 6.2); width: calc(var(--u) * 93.6); height: calc(var(--u) * 47.6); overflow: hidden; border: 1px solid rgba(255,255,255,.35); background: #f5f6f8; color: #20262e; }
+.desk-page .doc.full .pg { position: absolute; inset: 0; padding: calc(var(--u) * 1.6); font-size: calc(var(--u) * 1.4); line-height: 1.6; }
+.desk-page .doc.full .pg b { display: block; font-size: calc(var(--u) * 2.4); margin-bottom: calc(var(--u) * 1); }
+.desk-page .doc.full .pg span { display: block; color: #6b7684; }
+.desk-page .doc.full img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.desk-page .doc.full.has .pg { display: none; }
+/* print-only: PDF で段ごとに別ページにするための複製（画面には出さない） */
+.slide.print-only { display: none; }
+/* after: 箇条書きの下に置く、箇条書きでない一言（.lead）と補足（.sub） */
+.it-text .lead { margin-top: calc(var(--u) * 2.6); font-size: calc(var(--u) * 2.8); font-weight: 800; line-height: 1.3; color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,.6); }
+.it-text .lead span { padding: 0 .1em; background: linear-gradient(transparent 80%, rgba(255,210,122,.7) 80%); }
+.it-text .lead-sub { margin-top: calc(var(--u) * .9); padding-left: calc(var(--u) * .4); font-size: calc(var(--u) * 1.3); line-height: 1.5; color: rgba(255,255,255,.72); text-shadow: 0 1px 8px rgba(0,0,0,.7); }
+/* gap: 前半と後半の間を空ける項目、route: ルートなどの補足行 */
+.it-text li.gap { margin-top: calc(var(--u) * 2.2); }
+/* em: 強調したい一言（太字＋文字の下端にかかる黄色の下線） */
+.it-text li .em { font-size: 1.15em; font-weight: 800; padding: 0 .1em; background: linear-gradient(transparent 80%, rgba(255,210,122,.7) 80%, rgba(255,210,122,.7) 100%); }
+.it-text li .mk { padding: 0 .3em .26em; margin: 0 -.3em; background: linear-gradient(transparent calc(100% - .13em), rgba(255,210,122,.85) calc(100% - .13em)) no-repeat; background-size: 0% 100%; -webkit-box-decoration-break: clone; box-decoration-break: clone; animation: mk-on .7s ease-out var(--hs, 0s) both paused, mk-off .4s ease-in var(--he, 9999s) forwards paused; }
+@keyframes mk-on { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+@keyframes mk-off { from { background-size: 100% 100%; } to { background-size: 0% 100%; } }
+.it-text li .route { font-size: .85em; color: rgba(255,255,255,.78); }
+.it-ph .cap { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: calc(var(--u) * .5) calc(var(--u) * .9); font-size: calc(var(--u) * 1.3); background: linear-gradient(transparent, rgba(0,0,0,.7)); color: rgba(255,255,255,.92); }
+.ov-zoom text.t { fill: #ffd27a; }
+.ov-zoom text.o.t { fill: rgb(5,10,20); }
+.slide.on .ov-zoom text.lbl-d { animation: ov-fade .6s ease var(--d) both; }
+.dy-st { position: absolute; left: calc(var(--u) * 79); right: calc(var(--u) * 3); top: calc(var(--u) * 10.8); height: calc(var(--u) * 18); display: flex; flex-direction: column; justify-content: space-between; }
+.dy-st .v { font-size: calc(var(--u) * 3.6); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; text-shadow: 0 2px 12px rgba(0,0,0,.7); }
+.dy-st .v small { font-size: .5em; margin-left: .15em; font-weight: 700; }
+.ct-lg { position: absolute; left: calc(var(--u) * 30); bottom: calc(var(--u) * 1.8); width: calc(var(--u) * 11); padding: calc(var(--u) * .4) calc(var(--u) * .8) calc(var(--u) * .3); background: rgba(11,18,32,.78); font-size: calc(var(--u) * 1.15); line-height: 1.4; white-space: nowrap; }
+.ct-lg .h { display: block; margin-bottom: calc(var(--u) * .2); }
+.ct-lg .scale { position: relative; padding-bottom: calc(var(--u) * 1.4); }
+.ct-lg i { display: block; height: calc(var(--u) * .8); border-radius: calc(var(--u) * .4); }
+.ct-lg b { position: absolute; top: calc(var(--u) * .9); transform: translateX(-50%); font-size: calc(var(--u) * 1.05); font-weight: 400; }
+.slide.on .ct-lg { animation: ov-fade 1s ease both; animation-delay: 2s; }
+.slide.on .ct-lg.keep { animation: none; }
+.dy-st .l { font-size: calc(var(--u) * 1.8); line-height: 1.3; color: rgba(255,255,255,.88); }
+.slide.on .dy-st > div { animation: ov-fade 1s ease both; animation-delay: var(--d); }
+.dy-ev { position: absolute; left: calc(var(--u) * 46); right: calc(var(--u) * 3); top: calc(var(--u) * 31.4); list-style: none; }
+.dy-ev li { display: flex; gap: calc(var(--u) * 1.6); padding: calc(var(--u) * .4) calc(var(--u) * 1.6); margin-bottom: calc(var(--u) * .5); border-left: calc(var(--u) * .5) solid var(--c); background: rgba(11,18,32,.72); font-size: calc(var(--u) * 2.2); line-height: 1.3; }
+.dy-ev.dense { top: calc(var(--u) * 29.8); }
+.dy-ev.dense li { padding: calc(var(--u) * .25) calc(var(--u) * 1.6); margin-bottom: calc(var(--u) * .35); font-size: calc(var(--u) * 2); }
+.dy-ev .t { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--c); min-width: calc(var(--u) * 5.6); }
+.slide.on .dy-ev li { animation: cv-slide .9s ease both; animation-delay: var(--d); }
+
+@page { size: 1280px 720px; margin: 0; }
+@media print {
+  :root { --u: 12.8px; }
+  html, body { overflow: visible; height: auto; }
+  .deck { position: static; }
+  .slide { position: relative; opacity: 1 !important; width: 1280px; height: 720px; break-after: page; page-break-after: always; transition: none; }
+  .slide .cv-toc { transform: none; top: calc(var(--u) * 10); }
+  .slide .cv-title { left: calc(var(--u) * 2.6); top: auto; bottom: calc(var(--u) * 3.6); transform: none; }
+  .zn-all, .carry { display: none; }
+  .slide .bg img, .slide .cv-title, .slide .cv-trk path, .slide .cv-toc .hd, .slide .cv-toc li, .slide .ov-trk path, .slide .ov-trk circle, .slide .ov-ph li, .slide .ov-st > div, .slide .ov-a, .slide .ov-zoom, .slide .ov-photo, .slide .dy-st > div, .slide .dy-ev li, .slide .dy-st1 > div, .slide .dy-title, .slide .ph-i, .slide .ov-zoom text, .slide .ct-leg, .slide .ov-lk .lkc, .slide .ov-lk .lkh { animation: none !important; stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+  .ph { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: calc(var(--u) * 1); }
+  .ph.n1 { grid-template-columns: 1fr; grid-template-rows: 1fr; }
+  .ph.n2 { grid-template-rows: 1fr; }
+  .ph-i { position: relative; inset: auto; opacity: 1 !important; }
+  .ph.n3 .ph-i:first-child { grid-row: 1 / 3; }
+  .ph.n2 .ph-i, .ph.n4 .ph-i { grid-row: auto; }
+  .ph .ph-i { transform: none !important; animation: none !important; }
+  .ph.lay { display: block; }
+  .ph.lay .ph-i { position: absolute; transform: rotate(var(--dr)) !important; }
+  .ph.n5, .ph.n6 { grid-template-columns: 1fr 1fr 1fr; }
+  .it-ph { transform: none; left: calc(var(--u) * 60); width: auto; right: calc(var(--u) * 3); top: calc(var(--u) * 6.4); height: auto; bottom: calc(var(--u) * 5.6); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 1fr); gap: calc(var(--u) * .8); }
+  .it-ph .ph-i { transform: none !important; border-width: calc(var(--u) * .3); }
+  .it-ph .ph-i:last-child:nth-child(odd) { grid-column: 1 / 3; }
+  .it-ph.wide { display: block; left: calc(var(--u) * 56); width: calc(var(--u) * 47); right: auto; top: calc(50% - var(--u) * 15.65); bottom: auto; height: calc(var(--u) * 31.3); transform: rotate(-3deg); }
+  .it-ph.wide .ph-i { position: absolute; inset: 0; }
+  .it-ph.map { display: block; left: calc(var(--u) * 64); width: calc(var(--u) * 33); right: auto; top: calc(var(--u) * 5.2); bottom: auto; height: calc(var(--u) * 46); }
+  .it-ph.map .ph-i { position: absolute; inset: 0; }
+  .it-ph.shots { display: block; left: calc(var(--u) * 55); width: calc(var(--u) * 44); right: auto; top: calc(50% - var(--u) * 18); bottom: auto; height: calc(var(--u) * 36); transform: none; }
+  .it-ph.shots .ph-i { position: absolute; transform: rotate(var(--dr)) !important; }
+  .it-ph.vidph, .it-ph.vidph:has(.vid-shot) { display: block; left: calc(var(--u) * 49); width: calc(var(--u) * 47.5); right: auto; top: calc(var(--u) * 4.2); bottom: auto; height: calc(var(--u) * 48); transform: none; }
+  .it-ph.vidph video, .it-ph.vidph .vid-shot { display: none; }
+  .it-ph.vidph .vid-stills { display: flex; gap: calc(var(--u) * 1.6); justify-content: center; }
+  .it-ph.vidph .vid-stills img { height: calc(var(--u) * 48); width: auto; display: block; border-radius: calc(var(--u) * 1.2); box-shadow: 0 6px 24px rgba(0,0,0,.55); }
+  .it-ph.cycle { display: block; left: calc(var(--u) * 63); width: calc(var(--u) * 34.3); right: auto; top: calc(var(--u) * 5.4); bottom: auto; height: calc(var(--u) * 48); transform: none; }
+  .it-ph.cycle .ph-i { position: absolute; inset: 0; }
+  .it-ph.cycle .ph-i:not(:first-child) { display: none; }
+  /* 2ページ目の写真: 段ごとに左寄せで重ねて置く（試作 proto/pdf_photos.html の案F） */
+  .it-ph.collage { display: block; }
+  .it-ph.collage .ph-i { position: absolute; inset: auto; left: calc(var(--u) * var(--x)); top: calc(var(--u) * var(--y)); width: calc(var(--u) * var(--w)); height: calc(var(--u) * var(--h)); transform: rotate(var(--r)) !important; z-index: var(--z); grid-column: auto !important; }
+  .it-ph.collage .ph-i:nth-child(1) { --x: -8.2; --y: 0; --w: 17.2; --h: 11.5; --r: -2deg; --z: 2; }
+  .it-ph.collage .ph-i:nth-child(2) { --x: 8.2; --y: 0.4; --w: 15.6; --h: 10.4; --r: 0deg; --z: 1; }
+  .it-ph.collage .ph-i:nth-child(3) { --x: 17.5; --y: 10; --w: 15.6; --h: 10.4; --r: 2deg; --z: 2; }
+  .it-ph.collage .ph-i:nth-child(4) { --x: 5.8; --y: 11.2; --w: 13.4; --h: 8.9; --r: 2deg; --z: 3; }
+  .it-ph.collage .ph-i:nth-child(5) { --x: -6.4; --y: 19.4; --w: 15; --h: 10; --r: -2deg; --z: 2; }
+  .it-ph.collage .ph-i:nth-child(6) { --x: 7; --y: 21.2; --w: 12.6; --h: 8.4; --r: -2deg; --z: 3; }
+  .it-ph.collage .ph-i:nth-child(7) { --x: 18; --y: 24.8; --w: 8; --h: 5.3; --r: -2deg; --z: 4; }
+  .it-ph.collage .ph-i:nth-child(8) { --x: 3; --y: 28; --w: 30; --h: 20; --r: 0deg; --z: 1; }
+  .bar, .hint, .live { display: none !important; }
+  .chip.dur { display: inline-block; }
+  .slide.print-only { display: block; }
+  .it-part { opacity: 1 !important; transition: none; }
+  .slide:not(.print-only) .it-part + .it-part { display: none; }
+  .desk .doc { opacity: 1 !important; animation: none !important; }
+  .part { opacity: 1 !important; transform: none !important; position: relative; }
+  .text { position: absolute; }
+  .part + .part { margin-top: calc(var(--u) * 1.6); }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+/* 16:9 の確認用枠（G キーで表示切替、印刷では出さない） */
+#frame169 { position: fixed; left: 50%; top: 50%; width: min(100vw, 177.7778vh); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); border: 2px dashed rgba(255, 90, 60, .9); box-sizing: border-box; pointer-events: none; z-index: 9999; }
+#frame169[hidden] { display: none; }
+@media print { #frame169 { display: none; } }
+@media print { .it-text li .mk { animation: none; background: none; } }
+/* PDF: ぼかし付きの影は、Mac のプレビューで四角い黒い板になるため、印刷時は消す */
+@media print { *, *::before, *::after { text-shadow: none !important; box-shadow: none !important; } }
+</style>
+</head>
+<body>
+<div class="deck" id="deck"></div>
+<div id="frame169"></div>
+<div class="hint">← → 移動 / Space 自動送り切替 / F 全画面</div>
+<script src="slides.js"></script>
+<script src="track.js"></script>
+<script src="overview.js"></script>
+<script>
+// 写真は img/<id>.jpg（id は slides.js の各スライド）。無い間はグラデーション背景に置き場のメモを出す。
+const BOOK = '<div class="book">大北アルプス 2026 完踏記<span>@maru_cc</span></div>';
+const GRADS = ['#1b2a41,#324a5f', '#22303c,#4a5d6e', '#2b2a4c,#4a4e69', '#1f3b4d,#3d6b80', '#33302e,#6b5b4f', '#1d2d3a,#46687c'];
+const deck = document.getElementById('deck');
+const pad = n => String(n).padStart(2, '0');
+const EXTS = ['jpg', 'jpeg', 'png', 'webp'];
+function fmt(sec) { sec = Math.round(sec); return pad(Math.floor(sec / 60)) + ':' + pad(sec % 60); }
+// 発表時間タイマー: 最初に Start（または →）を押した時から数え続ける。手動送り・停止でも止めない
+let clock0 = null, clockEnd = null;
+const startClock = () => { if (clock0 == null) clock0 = performance.now(); };
+const clockText = () => { if (clock0 != null && clockEnd == null && cur === SLIDES.length - 1) clockEnd = performance.now(); const s = clock0 == null ? 0 : Math.floor(((clockEnd || performance.now()) - clock0) / 1000); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); };
+
+// 表紙の動きは導入が終わる 6.9 秒（タイトルの移動が 6.6 秒で終わる）から始める。目次は 7 秒に出る
+const COVER_OFF = 6.9;
+// 日別スライドの冒頭は、前のページから続く「灰色になって拡大」の動き（約 2.7 秒）。ページ番号・URL・戻るときは前のページの最後として扱い、文字や CT比の線はこのあと出す
+const DAY_HEAD = 2.7;
+// 前の日が zoomOut で終わる日は、冒頭に「前の終点 → この日の出発地点」を矢印で結ぶ動きが入る（前の日は、その矢印が見える範囲まで寄せて終わる）。既存の動き（ズーム等）はこの秒数だけ後ろにずらす（再生位置の同期で負の時間を使う）
+const PRE_MOVE = 1.8;
+// zoomOut で終わる日の最後の EXIT_LEN 秒は、次のページへ移る動き（線と矢印を消し、次の日が見える範囲へ寄せる）。他の日の切り替え（冒頭 DAY_HEAD 秒: 0.8 秒おいて 1.8 秒でズーム）と同じ長さ・動きにそろえる。手動送りでは、その手前で止まり、「次へ」で動く
+const EXIT_LEN = DAY_HEAD;
+SLIDES.forEach(s => {
+  if (!s.parts) s.parts = [{ title: s.title, b: s.b, dur: s.dur || DEF_DUR }];
+  s.parts.forEach(p => { p.dur = p.dur || DEF_DUR; });
+  if (s.zoomOut) s.exit = EXIT_LEN;
+  if (s.layout === 'day') {
+    const pv = SLIDES.find(x => x.layout === 'day' && x.view === (s.from || String(+s.view - 1)));
+    s.pre = (pv && pv.zoomOut) || s.arrowFrom ? PRE_MOVE : 0;
+    s.head = s.pre ? 0 : DAY_HEAD;
+    if (s.pre) s.off = -s.pre;
+  }
+  s.dur = s.parts.reduce((a, p) => a + p.dur, 0);
+  if (s.layout === 'cover') { s.off = COVER_OFF; s.dur -= COVER_OFF; s.parts[0].dur -= COVER_OFF; }
+});
+// zero: 時間に数えないスライド（最後のページ）。タイマーは止めて合計時間を出し続ける
+const TOTAL = SLIDES.reduce((a, s) => a + (s.zero ? 0 : s.dur), 0);
+const STARTS = []; SLIDES.reduce((a, s) => (STARTS.push(a), a + s.dur), 0);
+// ページ番号（右上の表示と URL の # 番号）は、前後に分けたスライドも段ごとに別の番号にする。進捗バーと時間はスライド単位のまま
+const PAGE0 = []; const PAGES = SLIDES.reduce((a, s) => (PAGE0.push(a), a + s.parts.length), 0);
+const pageNo = (i, k) => PAGE0[i] + k + 1;
+// PDF の右上に出す、そのページを表示する秒数（zero のページは 0）
+const pageSecs = (s, k) => +(s.zero ? 0 : (s.parts[k] && s.parts[k].dur) || s.dur).toFixed(1);
+
+// 軌跡の日付(1=7/25 … 16=8/9)をフェーズ色に対応づける
+const PHASE_COLORS = { p1: '#ffb347', p2: '#4fd1c5', p3: '#f687b3', p4: '#ffffff' };
+const phaseOfDay = d => d <= 3 ? 'p1' : d <= 10 ? 'p2' : d <= 14 ? 'p3' : 'p4';
+function coverBg() {
+  const T = window.TRACK;
+  const m = T.paths[0].d.match(/M([\d.]+),([\d.]+)/);
+  const paths = T.paths.map((p, k) => `<path d="${p.d}" pathLength="1" style="stroke:${PHASE_COLORS[phaseOfDay(p.day)]};animation-delay:${(0.4 + k * 0.3).toFixed(2)}s"/>`).join('');
+  return `<div class="cv-bg"></div>
+    <div class="cv-trk"><svg viewBox="0 0 ${T.w} ${T.h}" preserveAspectRatio="xMidYMid meet">${paths}<circle cx="${m[1]}" cy="${m[2]}" r="16"/><circle class="ring" cx="${m[1]}" cy="${m[2]}" r="30"/></svg></div>`;
+}
+const TOC_COLORS = ['#ffb347', '#4fd1c5', '#f687b3'];
+function coverFg(s) {
+  const items = s.toc.map((x, k) => `<li style="--c:${TOC_COLORS[k % 3]};--d:${(7.6 + k * 1.2).toFixed(1)}s"><span class="n">${x.n}</span><span class="t">${x.t}</span><span class="s">${x.s}</span></li>`).join('');
+  return `<div class="cv-title"><h1>${s.title}</h1><p>${s.sub}</p>${s.name ? `<p class="nm">${s.name}</p>` : ''}</div>
+    <div class="cv-toc"><div class="hd" style="--d:7s">目次</div><ul>${items}</ul></div>`;
+}
+
+// 全体像: 地図タイル(地理院)の上に、フェーズ順に軌跡を描き、右にフェーズと数字を出す
+const GRAY = 'rgb(168,176,190)';
+const END_HIDE = new Set(['剱岳']);   // 山名ラベルと重なる出発・到着地点は点だけにする
+const OV_COLORS =['#ffb347', '#4fd1c5', '#f687b3', '#ffffff'];
+// 速度 = ガイドCT / 実績時間（%）を YAMAP と同じ並びの連続グラデーションで色付けする。100% = CT どおり
+const SPEED_STOPS = [[0, [67, 56, 202]], [50, [59, 130, 246]], [100, [94, 200, 240]], [130, [60, 207, 190]],
+  [150, [143, 209, 106]], [170, [232, 216, 74]], [200, [245, 158, 43]], [250, [232, 80, 31]], [300, [214, 32, 32]]];
+// CT比（実績 / ガイドCT）の色範囲。差が出るよう 0.7〜1.3 に絞り、速い（小さい）ほど暖色に割り当てる
+const CT_RANGE = [0.7, 1.3], CT_TICKS = [0.8, 1.0, 1.2];
+function speedColor(p) {
+  const S = SPEED_STOPS;
+  p = Math.min(Math.max(p, S[0][0]), S[S.length - 1][0]);
+  const i = Math.max(1, S.findIndex(s => s[0] >= p)), a = S[i - 1], b = S[i], t = (p - a[0]) / (b[0] - a[0]);
+  return `rgb(${a[1].map((v, k) => Math.round(v + (b[1][k] - v) * t)).join(',')})`;
+}
+const ctColor = r => speedColor(300 * (CT_RANGE[1] - r) / (CT_RANGE[1] - CT_RANGE[0]));
+function ovBg(s) {
+  const O = window.OVERVIEW, T = O.tile * O.scale;
+  let tiles = '';
+  O.layers.forEach((ly, li) => {
+    for (let y = O.ty0; y <= O.ty1; y++) for (let x = O.tx0; x <= O.tx1; x++) {
+      tiles += `<image href="tiles/${ly}/${O.z}/${x}/${y}.${ly === 'seamlessphoto' || ly === 'std' ? 'jpg' : 'png'}" x="${(x * O.tile * O.scale + O.ox).toFixed(2)}" y="${(y * O.tile * O.scale + O.oy).toFixed(2)}" width="${(T + 0.6).toFixed(2)}" height="${(T + 0.6).toFixed(2)}"${li ? ' opacity="' + (ly === 'hillshademap' ? .3 : .55) + '"' : ''}/>`;
+    }
+  });
+  const tr = (x, y) => [(x * O.scale + O.ox).toFixed(1), (y * O.scale + O.oy).toFixed(1)];
+  const phaseOf = d => s.phases.findIndex(p => p.days.includes(d));
+  const startOf = k => 2 + k * 5;
+  let paths = '', lo = '', hi = '';
+  const seen = {};
+  O.paths.forEach(p => {
+    const k = Math.max(0, phaseOf(p.day));
+    const n = seen[k] = (seen[k] || 0);
+    seen[k]++;
+    const d = p.d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => tr(+x, +y).join(','));
+    const dl = (startOf(k) + n * 0.6).toFixed(1);
+    lo += `<path class="lo" d="${d}" pathLength="1" style="--d:${dl}s"/>`;
+    hi += `<path class="hi" d="${d}" pathLength="1" style="stroke:${OV_COLORS[k]};--d:${dl}s"/>`;
+  });
+  const dots = O.peaks.map(p => { const [x, y] = tr(p.x, p.y); return `<circle class="pk" cx="${x}" cy="${y}" style="--d:1s"/>`; }).join('');
+  const m = O.paths[0].d.match(/M(-?[\d.]+),(-?[\d.]+)/), [sx, sy] = tr(+m[1], +m[2]);
+  // 栂池（Day 4）と室堂（Day 15）の出発地にも新穂高と同じ丸を置く
+  const starts = [4, 15].map(day => {
+    const q = O.paths.find(p => p.day === day).d.match(/M(-?[\d.]+),(-?[\d.]+)/), [x, y] = tr(+q[1], +q[2]);
+    return `<circle class="st" cx="${x}" cy="${y}"/>`;
+  }).join('');
+  return `<div class="ov-map"><svg viewBox="0 0 ${O.w} ${O.h}" preserveAspectRatio="xMidYMid meet">${tiles}</svg></div><div class="ov-shade"></div>
+    <div class="ov-map" style="z-index:2"><svg class="ov-trk" viewBox="0 0 ${O.w} ${O.h}" preserveAspectRatio="xMidYMid meet">${lo}${hi}${dots}<circle class="st" cx="${sx}" cy="${sy}"/>${starts}</svg></div>`;
+}
+function ovFg(s) {
+  const ph = s.phases.map((p, k) => `<li style="--c:${OV_COLORS[k]};--d:${2 + k * 5}s"><div class="a"><em>${p.n}</em>${p.r}</div><div class="b">${p.d}　${p.k}座 ・ ${p.km}km${p.sub || ''}</div></li>`).join('');
+  const st = s.stats.map((x, k) => `<div style="--d:${x.steps || x.curve ? 1.5 : 21.5}s"><div class="v"><span${x.steps || x.curve ? ` class="cnt" data-steps="${JSON.stringify(x.steps || x.curve)}" data-dec="${x.dec || 0}"${x.ratio ? ' data-ratio="1"' : ''}` : ''}>${x.v}</span><small>${x.u}</small></div><div class="l">${x.l}</div></div>`).join('');
+  return `<div class="ov-stage"><div class="ov-head">${s.title}</div><ul class="ov-ph">${ph}</ul><div class="ov-st">${st}</div></div>
+    <div class="ov-credit">地図: 国土地理院タイル</div>`;
+}
+
+// 地図ラベルの自動配置。点の周りの候補位置から、線・他のラベル・他の点・凡例・右パネル・画面外との重なりが最も小さい位置を選ぶ（スライド px で計算）
+const LABEL_AVOID = [
+  [380, 630, 530, 700],     // CT比の凡例
+  [20, 692, 232, 720],      // 出典表記
+  [585, 0, 1280, 720],      // 右の写真・タイトル欄
+];
+function placeLabels(items, O, V, S1, view) {
+  const FS = 25.6, LH = FS * 1.05, SW = 1280, SH = 720;
+  const tx = x => x * S1 + V.ox, ty = y => y * S1 + V.oy;
+  const textW = (t, f) => [...t.replace(/<[^>]*>/g, '')].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 1.0 : c === ':' ? 0.34 : 0.62) * f, 0);
+  // 障害物: 線を数 px 間隔の点列にする（この日の線は重み 1、他の日の細い線は 0.4）
+  const pts = [];
+  const sample = (d, w) => {
+    const v = (d.match(/-?\d+\.?\d*/g) || []).map(Number);
+    for (let i = 0; i + 3 < v.length; i += 2) {
+      const x0 = tx(v[i]), y0 = ty(v[i + 1]), x1 = tx(v[i + 2]), y1 = ty(v[i + 3]);
+      const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4));
+      for (let k = 0; k <= n; k++) pts.push([x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, w]);
+    }
+  };
+  const legs = (O.legs || {})[view];
+  O.paths.forEach(p => {
+    if (V.days.includes(p.day)) { if (!legs) sample(V.trunc && p.day === V.days[0] ? V.trunc : p.d, 1); } else sample(p.d, 0.4);
+  });
+  if (legs) legs.forEach(l => sample(l.d, 1));
+  // 点（自分の点以外は避ける）
+  const dotsAll = O.peaks.map(p => [tx(p.x), ty(p.y)]);
+  ((O.ends || {})[view] || []).forEach(e => dotsAll.push([tx(e.x), ty(e.y)]));
+  Object.values((O.marks || {})[view] || {}).forEach(m => dotsAll.push([tx(m[0]), ty(m[1])]));
+  items.forEach(it => {
+    it.px = tx(it.x); it.py = ty(it.y);
+    it.w = Math.max(textW(it.name, FS), it.time ? textW(it.time, FS * 0.85) : 0, it.time2 ? textW(it.time2, FS * 0.85) : 0);
+    it.h = (it.time ? FS * 0.85 + LH + 6 : FS * 0.85 + 6) + (it.wrap ? LH : 0);
+    // 候補: [左端, 上端, 好み順のコスト]。距離 9/24/42/62px の4段 × 8方向
+    it.cands = [];
+    [[9, 0], [24, 3], [42, 6], [62, 9]].forEach(([r, pen]) => {
+      const L = it.px, T = it.py, W = it.w, H = it.h;
+      [
+        [L + r, T - H / 2, 0, 'start'], [L - r - W, T - H / 2, 1, 'end'],
+        [L + r - 4, T - r - H + 6, 0.5, 'start'], [L - r - W + 4, T - r - H + 6, 1.5, 'end'],
+        [L - W / 2, T - r - H + 4, 1, 'middle'], [L - W / 2, T + r - 2, 1.5, 'middle'],
+        [L + r - 4, T + r - 4, 2, 'start'], [L - r - W + 4, T + r - 4, 2.5, 'end'],
+      ].forEach(([l, t, c, an]) => it.cands.push({ l, t, c: c + pen, an }));
+    });
+  });
+  const rectOf = (it, c) => [c.l, c.t, c.l + it.w, c.t + it.h];
+  const ov = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+  const cost = (it, c, chosen) => {
+    const r = rectOf(it, c);
+    let t = c.c;
+    if (r[0] < 6 || r[1] < 6 || r[2] > SW - 6 || r[3] > SH - 6) t += 5000;
+    LABEL_AVOID.forEach(a => { if (ov(r, a) > 0) t += 5000; });
+    for (const [x, y, w] of pts) if (x > r[0] - 5 && x < r[2] + 5 && y > r[1] - 5 && y < r[3] + 5) t += w;
+    for (const [x, y] of dotsAll) {
+      if (Math.hypot(x - it.px, y - it.py) < 3) continue;
+      if (x > r[0] - 7 && x < r[2] + 7 && y > r[1] - 7 && y < r[3] + 7) t += 30;
+    }
+    chosen.forEach(o => { if (o !== it && o.c) { const q = rectOf(o, o.c); if (ov([r[0] - 3, r[1] - 3, r[2] + 3, r[3] + 3], q) > 0) t += 1000; } });
+    return t;
+  };
+  items.forEach(it => { it.c = null; });
+  const pick = it => {
+    let best = null, bc = Infinity;
+    const side = LABEL_SIDE[view + '|' + it.name];
+    it.cands.forEach(c => { if (side && c.an !== side) return; const t = cost(it, c, items); if (t < bc) { bc = t; best = c; } });
+    it.c = best;
+  };
+  items.forEach(pick);
+  for (let pass = 0; pass < 6; pass++) items.forEach(pick);
+  items.forEach(it => {
+    const c = it.c, ax = c.an === 'start' ? c.l : c.an === 'end' ? c.l + it.w : c.l + it.w / 2;
+    const sh = LABEL_SHIFT[view + '|' + it.name] || [0, 0];
+    it.anchor = c.an; it.bx = ax + sh[0]; it.by = c.t + FS * 0.85 + sh[1];
+  });
+}
+// 日別スライドの最後に引く動き（s.zoomOut）。終点（室堂）と s.zoomOut の地点（信濃大町）が、左の地図の領域に収まる表示範囲（z11 ピクセルから画面への変換）を返す
+// 線と重なりやすい地名は、自動配置した位置から指定の量（画面 px）だけ右下へずらす
+// キーは「view|地名」。画面 px で右・下が正
+const LABEL_SHIFT = { '9|新穂高温泉': [16, -30], '1|新穂高温泉': [-14, 27], '2|黒部五郎小舎': [0, 10], '3|スゴ乗越小屋': [40, -30], '7|五竜山荘': [12, -22], '9|野口五郎小屋': [0, 40], '9|野口五郎岳': [0, 12], 'r10|コインランドリー': [0, 14], '10|南岳小屋': [-30, 66], '11|横尾山荘': [44, 27], '13+14|剣山荘': [-30, 24], '11|涸沢ヒュッテ': [-16, 14], '11|ヒュッテ西岳': [14, -10], '11|常念岳': [14, 0] };
+// 地名ラベルを、地点から (右, 下, 文字の揃え) の位置へ置き、地点と白い線で結ぶ（線と重なって読みにくい所用）。キーは「view|地名」。画面 px。4つ目が 0 なら位置だけ動かし、線は引かない（小屋）
+const LABEL_AT = { '10|槍ヶ岳': [-106, -45, 'end'], '10|大喰岳': [-100, -17, 'end'], '10|中岳': [-101, 8, 'end'], '10|南岳': [48, 8, 'start'], '10|槍平小屋': [-32, 42, 'end', 0], '10|ヒュッテ大槍': [-8, -54, 'start', 0], '11|大天井岳': [44, 8, 'start', 0] };
+// 線の左側（end）か右側（start）かを指定する地名
+const LABEL_SIDE = { '2|スゴ乗越小屋': 'end', '6|五竜山荘': 'end', 'r10|ひがくの湯': 'start', 'r10|コインランドリー': 'start', '12|鍋平': 'start', '9|野口五郎小屋': 'start' };
+// 2 日分を 1 ページにする view（'13+14' = Day 15・16）: 地図の範囲は同じ。2 日目の線片の時刻は翌日分（+1440 分）にして続ける。Day 16 の折り返し分を切る trunc は 16 日目の線だけに掛ける
+(function (O) {
+  const a = O.views['13'], b = O.views['14'];
+  O.views['13+14'] = { ...a, days: a.days.concat(b.days), trunc: b.trunc, truncDay: b.days[0] };
+  O.legs['13+14'] = O.legs['13'].concat(O.legs['14'].map(l => ({ ...l, te: l.te + 1440 })));
+  O.legs['13+14'][O.legs['13'].length].rs = 50;   // 剣山荘で一晩止まった分を、線が約 2 秒止まる長さで見せる（REST_PAUSE_MIN 25 分 = 1 秒）
+  O.ends['13+14'] = [O.ends['13'][0], O.ends['14'][1]];
+  O.marks['13+14'] = { ...O.marks['13'], ...O.marks['14'] };
+})(window.OVERVIEW);
+const DRAW_KMS = 3.0;   // 日別ページの CT比の線を引く速さ（km/秒）。全ページ共通
+const REST_PAUSE_MIN = 25, REST_PAUSE_MAX = 3;   // 休憩 25 分あたり 1 秒、最大 3 秒だけ線が止まる
+const ZOUT_AT = 8.2, ZOUT_DUR = 1.8, ZOUT_LINK = '#7cc4ff';
+function zoomOutInfo(s, O) {
+  const z = s.zoomOut, N = 524288, A = (O.ends[s.view] || []).slice(-1)[0];
+  const bx = (z.lon + 180) / 360 * N, by = (1 - Math.asinh(Math.tan(z.lat * Math.PI / 180)) / Math.PI) / 2 * N;
+  const scale = 400 / (bx - A.x);
+  // 最後に、次の日の出発地点（T）まで入る範囲へ寄せる（拡大率は同じ）。次の日はこの状態から始まる
+  const nx = SLIDES.find(x => x.layout === 'day' && (x.from || String(+x.view - 1)) === s.view), T = nx && (O.ends[nx.view] || [])[0];
+  const vz = z.via && { name: z.via.name, x: (z.via.lon + 180) / 360 * N, y: (1 - Math.asinh(Math.tan(z.via.lat * Math.PI / 180)) / Math.PI) / 2 * N };
+  return { via: vz, scale, ox: 130 - A.x * scale, oy: 315 - (A.y + by) / 2 * scale, oyA: T ? 315 - (by + T.y) / 2 * scale : 315 - (A.y + by) / 2 * scale, A, B: [bx, by], T, name: z.name };
+}
+// 日別: 全体像と同じ地図から、対象の日へズームする。座標は z11 ピクセル基準（make_map.py と同じ）
+function dayBg(s) {
+  const O = window.OVERVIEW, V = O.views[s.view];
+  // 前の日のスライドから続く場合は、前の日の位置から今の日の位置へ移動する（前の日までの線は CT比の色のまま残す）
+  const P = O.views[s.from || String(+s.view - 1)];
+  // 前の日が最後に引く動き（zoomOut）で終わる場合は、その引いた状態から始める
+  // s.arrowFrom: 前の日（車の移動）の矢印の終点（例: 立山駅）から、この日の出発地点まで矢印で結んでからズームする。前の日の最後の表示のまま始める
+  const arrowPZ = () => {
+    const lg = (O.legs || {})[s.from].find(l => l.c && l.ev === s.arrowFrom), nums = lg.d.split(' M')[0].match(/-?\d+\.?\d*/g).map(Number);
+    const B = [nums[nums.length - 2], nums[nums.length - 1]];
+    return { scale: P.scale, ox: P.ox, oyA: P.oy, A: { x: B[0], y: B[1] }, B, T: (O.ends[s.view] || [])[0], name: s.arrowFrom };
+  };
+  const pS = SLIDES.find(x => x.layout === 'day' && x.view === (s.from || String(+s.view - 1))), PZ = pS && pS.zoomOut ? zoomOutInfo(pS, O) : s.arrowFrom ? arrowPZ() : null;
+  const ZI = s.zoomOut ? zoomOutInfo(s, O) : null, S2 = ZI ? ZI.scale : 1;
+  const S0 = PZ ? PZ.scale : P ? P.scale : O.scale, S1 = V.scale;
+  const w2 = (b, c = b) => ZI ? `;--w2:${(b / S2).toFixed(3)};--w3:${(c / S2).toFixed(3)}` : '';
+
+  // z11 ピクセル座標は 46万前後と大きく、拡大の変換と合わせると描画の精度が足りずタイルの継ぎ目やズレが出るため、
+  // この日の地図の中心を原点にした小さい座標へ平行移動して描く（変換側で同じ量だけ戻す）
+  const CX = Math.round((O.w / 2 - V.ox) / S1), CY = Math.round((O.h / 2 - V.oy) / S1);
+  const shp = d => d.replace(/(-?\d+\.?\d*),(-?\d+\.?\d*)/g, (_, x, y) => `${(x - CX).toFixed(1)},${(y - CY).toFixed(1)}`);
+  const tileImgs = (ly, z, a, b, c, d, S) => {
+    const ts = 256 / 2 ** (z - 11);
+    let h = '';
+    for (let y = c; y <= d; y++) for (let x = a; x <= b; x++) {
+      h += `<image href="tiles/${ly}/${z}/${x}/${y}.${ly === 'seamlessphoto' || ly === 'std' ? 'jpg' : 'png'}" x="${(x * ts - CX).toFixed(2)}" y="${(y * ts - CY).toFixed(2)}" width="${(ts + 2.5 / S).toFixed(3)}" height="${(ts + 2.5 / S).toFixed(3)}"${ly === O.layers[0] ? '' : ' opacity="' + (ly === 'hillshademap' ? .3 : .55) + '"'}/>`;
+    }
+    return h;
+  };
+  const base = O.layers.map(ly => tileImgs(ly, O.z, O.tx0, O.tx1, O.ty0, O.ty1, O.scale)).join('');
+  const hiresPrev = P ? O.layers.map(ly => tileImgs(ly, P.z, P.tx0, P.tx1, P.ty0, P.ty1, S0)).join('') : '';
+  const hires = O.layers.map(ly => tileImgs(ly, V.z, V.tx0, V.tx1, V.ty0, V.ty1, S1)).join('');
+  const sw = (a, b) => `--w0:${(a / S0).toFixed(3)};--w1:${(b / S1).toFixed(3)}${w2(b)}`;
+  const phaseOf = d => Math.max(0, s.phasesRef.findIndex(p => p.days.includes(d)));
+  let lo = '', hi = '';
+  const legs = (O.legs || {})[s.view];
+  // アクティブでない日は薄い灰色の細い線。アクティブな日も最初は同じ灰色で、出来事に合わせて CT比の色を塗る（Day 1 は全体図から続くので、ズーム中にフェーズの色から灰色へ変わってから塗る）。
+  // 前の日の線は、移動の開始とともに CT比の色・太い表示から灰色の細い表示へ戻す
+  const prevKey = s.from || String(+s.view - 1), hasPrev = P && (O.legs || {})[prevKey];
+  const prevDays = hasPrev ? O.views[prevKey].days : [];
+  O.paths.forEach(p => {
+    const act = V.days.includes(p.day), back = prevDays.includes(p.day);
+    lo += `<path class="lo ov-sw" d="${shp(act && V.trunc && (V.truncDay == null || p.day === V.truncDay) ? V.trunc : p.d)}" style="${act ? sw(9, 17) + w2(17, 9) : back ? `--w0:${((PZ ? 9 : 17) / S0).toFixed(3)};--w1:${(9 / S1).toFixed(3)}${w2(9)}` : sw(9, 9)}"/>`;
+    if (back || (act && legs && P)) return;
+    hi += `<path class="hi ov-sw${P ? '' : ' ct-leg'}" d="${shp(p.d)}" style="stroke:${GRAY};--from:${OV_COLORS[phaseOf(p.day)]};--rd:${s.drawAt != null ? s.drawAt - 1.1 : .8}s;${act ? sw(5.5, 9) : sw(5.5, 5.5)}"/>`;
+  });
+  // 往復でずらした区間の線が、軌跡の黒い縁取りからはみ出さないよう、この日の区間の線にも縁取りを付ける
+  if (legs) legs.filter(l => !l.c).forEach(l => {
+    lo += `<path class="lo ov-sw" d="${shp(l.d)}" style="${sw(9, 17)}${w2(17, 9)}"/>`;
+  });
+  if (hasPrev) O.legs[prevKey].filter(l => !l.c).forEach(l => {
+    hi += `<path class="hi ov-sw${PZ ? '' : ' ct-leg'}" d="${shp(l.d)}" style="stroke:${GRAY};--from:${l.c || ctColor(l.ratio)};--rd:${PZ ? .1 : s.drawAt != null ? s.drawAt - 1.1 : .8}s;--w0:${((PZ ? 5.5 : 9) / S0).toFixed(3)};--w1:${(5.5 / S1).toFixed(3)}${w2(5.5)}${ZI ? `;--gy:${GRAY}` : ''}"/>`;
+  });
+  // ズーム中は全体の図と同じ色のまま。出来事（登頂点）が出る時刻（dayFg の --d と同じ式）に、区間ごとに CT比 の色へ塗り替える。
+  // CT比の線を引き始める時刻 NS: ズームの途中（1.5 秒後）。前の日から続く日（4・15 ページ目）は移動の矢印のあとのズームが終わってから、前のページのない日（Day 1）は全体図の色が灰色に変わる 1.7 秒から。
+  // 引き終わりは従来の最後の線片と同じ時刻のまま、最初の線片を NS に、そのあとを線形に前へ広げる fT（地名の時刻 arrive も同じ式）
+  const NS = s.drawAt != null ? s.drawAt : s.pre ? 2.6 : !P ? 1.7 : 1.5;   // s.drawAt: 線を引き始める時刻を指定（冒頭の前の日からの動きが終わったあとから引く日）
+  let fT = x => x, rdSp = null, arrK = null;
+  const stops = [];   // 休憩で線が止まる区間 {te, a: 止まり始め, b: 動き出し}
+  // 同じ出来事の線片は、進行方向に沿って少しずつ時間をずらして塗り替える。出来事の時刻は先頭の「翌」で翌日、「前日」で前日の扱い
+  if (legs) {
+    const evs = s.events || [];
+    const em = evs.map(e => { const [, h = 0, m = 0] = e.t.match(/(\d+):(\d+)/) || []; return +h * 60 + +m + (e.t.startsWith('翌') ? 1440 : e.t.startsWith('前日') ? -1440 : 0); });
+    const idx = l => {
+      const k = l.ev ? evs.findIndex(e => e.e.startsWith(l.ev) || e.wp === l.ev) : em.findIndex(m => m >= l.te - 1);
+      return k < 0 ? Math.max(evs.length - 1, 0) : k;
+    };
+    const total = {}, seen = {};
+    legs.forEach(l => { total[idx(l)] = (total[idx(l)] || 0) + 1; });
+    const seen0 = {}, rd0 = legs.map(l => { const k = idx(l), n = seen0[k] = (seen0[k] || 0) + 1; return 3.8 + k * 1.0 + (n - 1) / Math.max(total[k] - 1, 1) * 0.7; });
+    const mn = Math.min(...rd0), mx = Math.max(...rd0);
+    fT = x => mx > mn ? NS + (x - mn) * (mx - NS) / (mx - mn) : NS;
+    // 距離（km）の分かる日は、全ページ同じ速さ DRAW_KMS で、線片の長さに比例して線を引く。地名の時刻は、その出来事の最後の線片が引かれる時刻
+    const kmDay = parseFloat(String(((s.stats || [])[0] || {}).v || '0').replace(',', '')), plen = d => { const v = d.match(/-?\d+\.?\d*/g).map(Number); let q = 0; for (let j = 2; j + 1 < v.length; j += 2) q += Math.hypot(v[j] - v[j - 2], v[j + 1] - v[j - 1]); return q; };
+    const lens = legs.map(l => l.c ? 0 : plen(l.d)), totLen = lens.reduce((q, w) => q + w, 0);
+    if (kmDay > 0 && !legs.some(l => l.c) && totLen > 0) {
+      let cum = 0;
+      let pz = 0;   // 休憩（20 分以上の滞留）の分だけ線が止まる
+      rdSp = lens.map((L, i) => { const pw = legs[i].rs ? Math.min(legs[i].rs / REST_PAUSE_MIN, REST_PAUSE_MAX) : 0; pz += pw; const r = NS + cum / totLen * (kmDay / DRAW_KMS) + pz; if (pw) stops.push({ te: legs[i].te, a: r - pw, b: r }); cum += L; return r; });
+      arrK = evs.map(() => null);
+      legs.forEach((l, i) => { const k = idx(l); arrK[k] = Math.max(arrK[k] == null ? NS : arrK[k], rdSp[i]); });
+      arrK.forEach((v, k) => { if (v == null) arrK[k] = k ? arrK[k - 1] : NS; });
+    }
+    legs.forEach((l, i) => {
+      const k = idx(l), n = seen[k] = (seen[k] || 0) + 1;
+      const rd0 = rdSp ? rdSp[i] : fT(3.8 + k * 1.0 + (n - 1) / Math.max(total[k] - 1, 1) * 0.7), rd = l.c ? NS + (rd0 - NS) * (s.arrowK || 1) + DAY_HEAD - NS : rd0;   // s.arrowK: 車の矢印どうしの間隔の倍率   // 車の矢印は、再読み込み時の開始位置（DAY_HEAD）より後に引き始める
+      if (l.c) {
+        // 車の移動（休息日）の矢印: 室堂 → 信濃大町の矢印と同じく、線を引いてから矢じりを出す
+        const [shaft, head] = shp(l.d).split(' M'), ast = `fill="none" stroke="${l.c}" stroke-width="${(9 / S1).toFixed(3)}" stroke-linecap="round" stroke-linejoin="round"`;
+        hi += `<g class="ov-lk" style="--d:${rd.toFixed(2)}s"><path class="lkc" pathLength="1" d="${shaft}" ${ast}/><path class="lkh" d="M${head}" ${ast}/></g>`;
+        return;
+      }
+      hi += `<path class="hi ov-sw ct-leg${P ? '' : ' ct-vis'}" d="${shp(l.d)}" style="stroke:${l.c || ctColor(l.ratio)};--from:${GRAY};--gy:${GRAY};--rd:${rd.toFixed(2)}s;${sw(5.5, 9)}${w2(9, 5.5)}"/>`;
+    });
+  }
+  // 出来事ごとに、地図上のチェックポイントへ時刻を添える。時刻は CT比の線がそこへ着く時刻（線片の塗り替えが終わる頃）に出す
+  const evs = s.events || [];
+  const clock = t => t.replace(/^(翌|前日)/, '');
+  // 発の時刻（t2）のある出来事: 線が着いて止まり始める時刻に「14:08-」、動き出す時刻に同じ位置へ「14:08-14:39」を重ねて出す
+  const em2 = e => { const [, h = 0, m = 0] = e.t.match(/(\d+):(\d+)/) || []; return +h * 60 + +m; };
+  const stopOf = k => evs[k] && evs[k].t2 && stops.length ? stops.reduce((q, z) => Math.abs(z.te - em2(evs[k])) < Math.abs(q.te - em2(evs[k])) ? z : q) : null;
+  const arrive = k => stopOf(k) ? stopOf(k).a : arrK ? arrK[Math.min(k, arrK.length - 1)] : Math.max(NS, fT(3.8 + k * 1.0 + 0.7));
+  const byPk = {};
+  evs.forEach((e, k) => { if (e.pk) byPk[e.pk] = { t: clock(e.t), d: arrive(k) }; });
+  // 地名ラベル。縁取りは stroke を使わず、暗い色の同じ文字を8方向へずらして重ねる（PDF ビューアによって stroke 付きの文字が潰れるため）
+  // bx, ny は文字列の基準位置（svg 座標）、anchor は start/end/middle。time があれば名前の下に1行足す（d 秒に現れる。null なら最初から）
+  const FS = 2.0 * 12.8, LH = FS * 1.05;
+  const label = (name, bx, ny, anchor, time, d, S = S1, nd = null, xc = '', time2 = null, d2 = null, wrap = false) => {
+    const fsz = FS / S, lh = LH / S, r = 2.6 / S;
+    const an = anchor === 'start' ? '' : ` text-anchor="${anchor}"`;
+    const line = (txt, yy, size, cls, extra, dd, xo = 0) => {
+      const bx0 = bx;
+      bx += xo;
+      let h = '';
+      for (let a = 0; a < 8; a++) h += `<text class="o${extra}" x="${(bx + r * Math.cos(a * Math.PI / 4)).toFixed(3)}" y="${(yy + r * Math.sin(a * Math.PI / 4)).toFixed(3)}"${an} style="font-size:${size.toFixed(2)}px${dd == null ? '' : `;--d:${dd.toFixed(1)}s`}">${txt}</text>`;
+      h += `<text class="${cls}${extra}" x="${bx.toFixed(3)}" y="${yy.toFixed(3)}"${an} style="font-size:${size.toFixed(2)}px${dd == null ? '' : `;--d:${dd.toFixed(1)}s`}">${txt}</text>`;
+      bx = bx0;
+      return h;
+    };
+    let h = line(name, ny, fsz, 'f', xc || (nd == null ? '' : ' lbl-d'), nd);
+    if (time) h += line(time, ny + lh, fsz * 0.85, 'f t', xc || (d == null ? '' : ' lbl-d'), d);
+    // wrap: 発の時刻は 3 行目に、「13:43-」の次の桁から出す（左揃えのときだけ 1 文字ぶん字下げ）
+    if (time2) h += line(time2, ny + lh * (wrap ? 2 : 1), fsz * 0.85, 'f t', ' lbl-d', d2, wrap && anchor === 'start' ? fsz * 0.85 * 0.62 : 0);
+    return h;
+  };
+  let dots = '', labels = '';
+  const dot = (x, y) => (x -= CX, y -= CY, `<path class="pk o ov-sw" d="M${x.toFixed(1)},${y.toFixed(1)}h.01" style="${sw(10, 10)}"/><path class="pk i ov-sw" d="M${x.toFixed(1)},${y.toFixed(1)}h.01" style="${sw(7, 7)}"/>`);
+  // ラベルにする地点（山頂・出発到着地点・山頂ではない出来事）
+  const items = [];
+  O.peaks.forEach(p => {
+    dots += dot(p.x, p.y);
+    if (byPk[p.no]) items.push({ name: p.name, x: p.x, y: p.y, time: byPk[p.no].t, d: byPk[p.no].d });
+  });
+  // 出発地点・到着地点（色分けした日だけ）。時刻は最初／最後の出来事（山頂でなければ）
+  const ends = (O.ends || {})[s.view] || [];
+  ends.forEach((e, i) => {
+    dots += dot(e.x, e.y);
+    const ev = i ? evs[evs.length - 1] : evs[0], tm = ev && !ev.pk ? clock(ev.t) : null;
+    if (!END_HIDE.has(e.name)) items.push({ name: e.name, x: e.x, y: e.y, time: tm, d: i && tm ? arrive(evs.length - 1) : null });
+  });
+  evs.forEach((e, k) => {
+    const pt = e.wp && ((O.marks || {})[s.view] || {})[e.wp];
+    if (!pt) return;
+    dots += dot(pt[0], pt[1]);
+    const z = stopOf(k);
+    items.push({ name: e.lb || e.wp, x: pt[0], y: pt[1], wrap: !!(e.t2 && e.br), time: e.t2 && !e.br ? clock(e.t) + '-<tspan style="fill-opacity:0">' + clock(e.t2) + '</tspan>' : e.t2 ? clock(e.t) + '-' : clock(e.t), d: arrive(k), time2: e.t2 ? (e.br ? clock(e.t2) : clock(e.t) + '-' + clock(e.t2)) : null, d2: z ? z.b : null });
+  });
+  placeLabels(items, O, V, S1, s.view);
+  let leads = '';
+  items.forEach(it => {
+    const at = LABEL_AT[s.view + '|' + it.name];
+    if (!at) return;
+    it.anchor = at[2]; it.bx = it.px + at[0]; it.by = it.py + at[1];
+    if (at[3] === 0) return;
+    // 白い線: 地点の少し外から、ラベルの名前の行の横（文字の端）まで
+    const ex = it.bx + (at[2] === 'end' ? 8 : -8), ey = it.by - FS * 0.32, dx = ex - it.px, dy = ey - it.py, L = Math.hypot(dx, dy) || 1, sx = it.px + dx / L * 9, sy = it.py + dy / L * 9;
+    const q = v => ((v - V.ox) / S1 - CX).toFixed(1), qy = v => ((v - V.oy) / S1 - CY).toFixed(1), dd = `M${q(sx)},${qy(sy)}L${q(ex)},${qy(ey)}`;
+    leads += `<path class="ld o ov-sw" d="${dd}" style="${sw(9, 9)}"/><path class="ld i ov-sw" d="${dd}" style="${sw(5, 5)}"/>`;
+  });
+  labels += leads;
+  items.forEach(it => { labels += label(it.name, (it.bx - V.ox) / S1 - CX, (it.by - V.oy) / S1 - CY, it.anchor, it.time, it.d, S1, null, '', it.time2, it.d2, it.wrap); });
+  const m = O.paths[0].d.match(/M(-?[\d.]+),(-?[\d.]+)/);
+  const t0 = `translate(${(PZ ? PZ.ox : P ? P.ox : O.ox) + CX * S0}px, ${(PZ ? PZ.oyA : P ? P.oy : O.oy) + CY * S0}px) scale(${S0})`, t1 = `translate(${V.ox + CX * S1}px, ${V.oy + CY * S1}px) scale(${S1})`;
+  const t2 = ZI ? `translate(${ZI.ox + CX * S2}px, ${ZI.oy + CY * S2}px) scale(${S2})` : '', t3 = ZI ? `translate(${ZI.ox + CX * S2}px, ${ZI.oyA + CY * S2}px) scale(${S2})` : '';
+  const svg = inner => `<svg viewBox="0 0 ${O.w} ${O.h}" preserveAspectRatio="xMidYMid meet"><g class="ov-zoom${ZI ? ' zout' : ''}" style="--t0:${t0};--t1:${t1}${ZI ? `;--t2:${t2};--t3:${t3}` : ''}">${inner}</g></svg>`;
+  // 最後に引いたとき: 終点から信濃大町まで線を結ぶ（線→点→地名の順に出す）。次の日のスライドは、この状態から始めて薄く消す
+  const f1 = v => v.toFixed(1), lkLine = (Z, S, gap = 0) => {
+    // 20ページ目の車の移動と同じ、細めの線と開いた矢じり（V 字）。始点→終点を、中点から下へふくらむ曲線で結ぶ
+    let a = [Z.A.x - CX, Z.A.y - CY], e = [Z.B[0] - CX, Z.B[1] - CY];
+    let L = Math.hypot(e[0] - a[0], e[1] - a[1]), ux = (e[0] - a[0]) / L, uy = (e[1] - a[1]) / L;
+    if (gap) { const g = gap / S; a = [a[0] + ux * g, a[1] + uy * g]; e = [e[0] - ux * g, e[1] - uy * g]; L = Math.hypot(e[0] - a[0], e[1] - a[1]); }
+    const c = [(a[0] + e[0]) / 2 - uy * L * .22, (a[1] + e[1]) / 2 + ux * L * .22];
+    const L2 = Math.hypot(e[0] - c[0], e[1] - c[1]), vx = (e[0] - c[0]) / L2, vy = (e[1] - c[1]) / L2, arm = 26 / S, th = 38 * Math.PI / 180;
+    const arrow = s => [e[0] - (vx * Math.cos(th) - s * vy * Math.sin(th)) * arm, e[1] - (vy * Math.cos(th) + s * vx * Math.sin(th)) * arm];
+    const p1 = arrow(1), p2 = arrow(-1);
+    const st = `fill="none" stroke="${ZOUT_LINK}" stroke-width="${(9 / S).toFixed(3)}" stroke-linecap="round" stroke-linejoin="round"`;
+    return { a, b: e, line: `<path class="lkc" pathLength="1" d="M${f1(a[0])},${f1(a[1])} Q${f1(c[0])},${f1(c[1])} ${f1(e[0])},${f1(e[1])}" ${st}/><path class="lkh" d="M${f1(p1[0])},${f1(p1[1])} L${f1(e[0])},${f1(e[1])} L${f1(p2[0])},${f1(p2[1])}" ${st}/>` };
+  };
+  let zn = '', carry = '';
+  if (ZI) {
+    const dl = ZOUT_AT + ZOUT_DUR + .3;
+    const l1z = lkLine(ZI, S2), lb = (t, x, y) => label(t, x, y, 'end', null, null, S2, null, '');
+    // 室堂 → 信濃大町の矢印と「室堂」は、最後の EXIT_LEN 秒で消す（--zx）。「信濃大町」は次の日の冒頭まで残す
+    zn = `<g class="zn-all"><g class="zx"><g class="ov-lk" style="--d:${dl.toFixed(1)}s" stroke-linecap="round">${l1z.line}</g><g class="zn" style="--d:${(dl + 1.2).toFixed(1)}s">${lb(ZI.A.name || '室堂', l1z.a[0] - 14 / S2, l1z.a[1] + 8 / S2)}</g></g><g class="zn" style="--d:${(dl + 1.2).toFixed(1)}s">${lb(ZI.name, l1z.b[0] + 6 / S2, l1z.b[1] + 40 / S2)}</g></g>`;
+  }
+  if (PZ) {
+    // 前の日の線と矢印は前のページの最後に消えている。「信濃大町」の地名と、次の矢印・「栂池」の地名は、ズームのときに消す
+    const l1 = lkLine(PZ, S0);
+    carry = `<g class="carry" style="--cz:${(.8 + PRE_MOVE).toFixed(1)}s">${label(PZ.name, l1.b[0] + 6 / S0, l1.b[1] + 40 / S0, 'end', null, null, S0, null, ' carry-t')}`;
+    if (PZ.T) {
+      // 信濃大町 → この日の出発地点（栂池）へ、同じ青の矢印を引き、一拍おいてズームする
+      // 経由地（via: 白馬駅）があれば 2 本に分け、矢印の始点・終点は地点から少し手前にする
+      const hops = PZ.via ? [[PZ.B, [PZ.via.x, PZ.via.y], PZ.via.name], [[PZ.via.x, PZ.via.y], [PZ.T.x, PZ.T.y], PZ.T.name]] : [[PZ.B, [PZ.T.x, PZ.T.y], PZ.T.name]];
+      hops.forEach(([p, q, nm], h) => {
+        const l2 = lkLine({ A: { x: p[0], y: p[1] }, B: q, name: nm }, S0, PZ.via ? 14 : 0), at = PZ.via ? .1 + h * .9 : .6;
+        // s.arrowTipDx: 矢印の終点だけを左へ（px）。地点と地名の位置は動かさない
+        const lt = s.arrowTipDx && h === hops.length - 1 ? lkLine({ A: { x: p[0], y: p[1] }, B: [q[0] - s.arrowTipDx / S0, q[1]], name: nm }, S0, PZ.via ? 14 : 0) : l2;
+        carry += `<g class="ov-lk" style="--d:${at.toFixed(1)}s">${lt.line}</g>${label(nm, l2.b[0] - 18 / S0, l2.b[1] + (10 - (s.arrowLabelUp || 0)) / S0, 'end', null, null, S0, (at + 1.0), ' lbl-d')}`;
+      });
+    }
+    carry += '</g>';
+  }
+  // 地図タイルは影(ov-shade)の下、線とラベルは影の上に置く（線が暗くならないように）
+  return `<div class="ov-map">${svg(P ? `${base}<g>${hiresPrev}</g><g>${hires}</g><rect class="ov-veilst" x="-1e7" y="-1e7" width="2e7" height="2e7"/>` : `${base}<g class="ov-hires ov-a">${hires}</g><rect class="ov-a ov-veil" x="-1e7" y="-1e7" width="2e7" height="2e7"/>`)}</div><div class="ov-shade"></div>
+    <div class="ov-map" style="z-index:2">${svg(`${lo}${hi}${dots}${ZI ? `<g class="lbls-old">${labels}</g>` : labels}${zn}${carry}`)}</div>`;
+}
+function ctLegend(s) {
+  const V = window.OVERVIEW.views[s.view];
+  const lg = (window.OVERVIEW.legs || {})[s.view];
+  if (!lg || lg.some(l => l.c)) return '';   // 車の移動（休息日）は CT比ではないので凡例を出さない
+  const [lo, hi] = CT_RANGE, n = 12;
+  const grad = Array.from({ length: n + 1 }, (_, k) => ctColor(lo + (hi - lo) * k / n)).join(',');
+  const ticks = CT_TICKS.map(v => `<b style="left:${((v - lo) / (hi - lo) * 100).toFixed(1)}%">${v.toFixed(1)}</b>`).join('');
+  return `<div class="ct-lg${isNaN(+s.view) || +s.view > 1 ? ' keep' : ''}"><span class="h">CT比</span><div class="scale"><i style="background:linear-gradient(to right,${grad})"></i>${ticks}</div></div>`;
+}
+// 写真の散らばり位置（1枚目から順に左上・右・下）
+// 写真の散らばり位置 [dx, dy, 回転, 倍率]（1枚目から順に。枠に対する %）
+// 日別ページの写真: 2ページ目と同じく上から落ちて少しずつずらして重なる。枚数は s.photos（既定3）で日ごとに増やせる
+const DAY_DROP = [['-6%', '-5%', '-3deg', .88], ['6%', '4%', '2.5deg', .88], ['-4%', '6%', '2deg', .88], ['5%', '-6%', '-2.5deg', .88], ['0%', '0%', '-1.5deg', .9], ['-7%', '0%', '3deg', .86]];
+const INTRO_DROP = [['-10%', '-58%', '-6deg', 1], ['12%', '46%', '5deg', 1], ['0%', '-4%', '3deg', 1.2], ['-8%', '50%', '-3deg', 1.15], ['-12%', '-54%', '4deg', 1], ['54%', '78%', '4deg', .67], ['0%', '4%', '3deg', 1.5]];
+// ルート図: 全体ルート図（overview）と同じ地図・軌跡データを、軌跡の範囲に合わせて切り出す。p.map.phases は計画のフェーズごとの日
+function mapSvg(p, t0) {
+  const O = window.OVERVIEW, T = O.tile * O.scale, groups = p.map.phases;
+  const tr = (x, y) => [x * O.scale + O.ox, y * O.scale + O.oy];
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  O.paths.forEach(q => { for (const m of q.d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)) { const [x, y] = tr(+m[1], +m[2]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } });
+  const H = (y1 - y0) * 1.08, W = H * 33 / 46, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, vx = cx - W / 2, vy = cy - H / 2;
+  let tiles = '';
+  for (let y = O.ty0; y <= O.ty1; y++) for (let x = O.tx0; x <= O.tx1; x++) {
+    const tx = x * T + O.ox, ty = y * T + O.oy;
+    if (tx + T < vx || tx > vx + W || ty + T < vy || ty > vy + H) continue;
+    tiles += `<image href="tiles/${O.layers[0]}/${O.z}/${x}/${y}.jpg" x="${tx.toFixed(2)}" y="${ty.toFixed(2)}" width="${(T + 0.6).toFixed(2)}" height="${(T + 0.6).toFixed(2)}"/>`;
+  }
+  const link = p.map.link, N = 524288;
+  const ll = ([la, lo]) => tr((lo + 180) / 360 * N, (1 - Math.asinh(Math.tan(la * Math.PI / 180)) / Math.PI) / 2 * N);
+  // 全体ルート図と同じく、日ごとに 0.6 秒ずつ順に引く。Phase 1 を引き終えたあとに移動の線を出す
+  const segs = [], MAP_DRAW = 8.5;
+  let lo = '', hi = '', lo0 = '', hi0 = '', cur = t0 + 1.4, linkAt = cur;   // 0 は Phase 1（矢印の下に置く）
+  groups.forEach((days, k) => {
+    // 先頭の組（Phase 1）は、剱岳（最後の2日）から室堂へ戻る線も、同じ道を逆向きに引く
+    const seq = k === 0 ? [...days, ...days.slice(-2).reverse().map(day => -day)] : days;
+    seq.forEach(sd => {
+      const day = Math.abs(sd);
+      const q = O.paths.find(x => x.day === day);
+      if (!q) return;
+      const pts = dd => [...O.paths.find(x => x.day === dd).d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(m => tr(+m[1], +m[2]));
+      let P = pts(day);
+      // fold: from 日の冒頭にある「鍋平→新穂高」の区間を、to 日の終わりへ移す（新穂高 = base 日の終点）。起点・終点を新穂高にそろえる
+      const fo = p.map.fold;
+      if (fo && (day === fo.from || day === fo.to)) {
+        const F = pts(fo.from), e = pts(fo.base).slice(-1)[0];
+        const cut = F.reduce((bi, v, i) => Math.hypot(v[0] - e[0], v[1] - e[1]) < Math.hypot(F[bi][0] - e[0], F[bi][1] - e[1]) ? i : bi, 0);
+        P = day === fo.from ? F.slice(cut) : P.concat(F.slice(1, cut + 1));
+      }
+      let d;
+      if (sd < 0) {
+        // 戻りの GPS 軌跡は行きと完全には重ならないので、進行方向の右へ少し（ゆらぎ付きで）ずらす
+        P.reverse();
+        d = 'M' + P.map((v, i) => {
+          const a = P[Math.max(i - 1, 0)], b = P[Math.min(i + 1, P.length - 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, o = 5 + 1.6 * Math.sin(i * 1.7);
+          return [v[0] - (b[1] - a[1]) / L * o, v[1] + (b[0] - a[0]) / L * o].map(n => n.toFixed(1)).join(',');
+        }).join(' L');
+      } else d = 'M' + P.map(v => v.map(n => n.toFixed(1)).join(',')).join(' L');
+      segs.push({ k, d, L: P.reduce((s, v, i) => s + (i ? Math.hypot(v[0] - P[i - 1][0], v[1] - P[i - 1][1]) : 0), 0) });
+    });
+    if (link && k === 0) segs.push({ gap: true });
+  });
+  // 線は全区間を一定の速さで引く。区間の長さに比例して秒数を割り当てる
+  const totalL = segs.reduce((s, g) => s + (g.L || 0), 0);
+  segs.forEach(g => {
+    if (g.gap) { linkAt = cur; cur += 1.3; return; }
+    const dl = cur.toFixed(2), dd = (g.L / totalL * MAP_DRAW).toFixed(2);
+    cur += +dd;
+    const sty = `--d:${dl}s;--dd:${dd}s;animation-timing-function:linear`;
+    const l1 = `<path class="lo" d="${g.d}" pathLength="1" style="${sty}"/>`, h1 = `<path class="hi" d="${g.d}" pathLength="1" style="stroke:${OV_COLORS[g.k]};${sty}"/>`;
+    if (g.k === 0) { lo0 += l1; hi0 += h1; } else { lo += l1; hi += h1; }
+  });
+  let lk = '';
+  if (link) {
+    // 移動区間: 始点→終点を、途中の地点（信濃大町）へふくらむ弓状の曲線で結び、終点に矢じりを付ける。色は18ページ目の車移動と同じ
+    const [a0, c0, e0] = link.pts.map(q => ll([q.lat, q.lon]));
+    const f = v => v.toFixed(1), L = Math.hypot(e0[0] - c0[0], e0[1] - c0[1]), ux = (e0[0] - c0[0]) / L, uy = (e0[1] - c0[1]) / L, h = 28, w = 16;
+    const base = [e0[0] - ux * h, e0[1] - uy * h];
+    const d = `M${f(a0[0])},${f(a0[1])} Q${f(c0[0])},${f(c0[1])} ${f(base[0])},${f(base[1])}`;
+    const head = `M${f(e0[0])},${f(e0[1])} L${f(base[0] - uy * w)},${f(base[1] + ux * w)} L${f(base[0] + uy * w)},${f(base[1] - ux * w)} Z`;
+    // 縁取りの層（線・矢じり）を下に、塗りの層を上に重ねて、線と矢じりの境目に縁が出ないようにする
+    const ol = 'rgba(5,10,20,.85)', cc = `class="lkc" pathLength="1" d="${d}" fill="none"`;
+    lk = `<g class="ov-lk" style="--d:${linkAt.toFixed(2)}s" stroke-linecap="round" stroke-linejoin="round"><path ${cc} stroke="${ol}" stroke-width="13.5"/><path class="lkh" d="${head}" fill="${ol}" stroke="${ol}" stroke-width="5"/><path ${cc} stroke="${link.color}" stroke-width="8.5"/><path class="lkh" d="${head}" fill="${link.color}"/></g>`;
+  }
+  return `<svg viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${W.toFixed(1)} ${H.toFixed(1)}" preserveAspectRatio="xMidYMid slice">${tiles}<g class="ov-trk">${lo0}${hi0}</g>${lk}<g class="ov-trk">${lo}${hi}</g></svg>`;
+}
+// intro の1段分。p は文面と写真、k0 は写真番号のずらし、t0 はその段の開始秒（写真が落ちる時刻に足す）
+function introPart(s, p, k0, t0) {
+  const ph = p.map ? `<div class="ph-i map-i" style="--d:${t0 + .6}s;--dx:0%;--dy:0%;--dr:0deg;--ds:1">${mapSvg(p, t0)}</div>` : (p.photos || []).map((c, k) => { const [dx, dy, dr, ds] = p.wide ? ['0%', '0%', '0deg', 1] : (p.drops || INTRO_DROP)[k % (p.drops || INTRO_DROP).length]; const d = t0 + (p.photoT ? p.photoT[k] : .6 + k * 5); const n = k0 + k + 1; const ce = p.cycle && k < p.photos.length - 1; return `<div class="ph-i${ce ? ' ce' : ''}" data-k="${n}" data-hint="📷 写真を置く&#10;img/${s.id}_${n}.jpg" style="--d:${d}s;${ce ? `--e:${t0 + p.photoT[k + 1]}s;` : ''}--dx:${dx};--dy:${dy};--dr:${dr};--ds:${ds}">${c ? `<span class="cap">${c}</span>` : ''}</div>`; }).join('');
+  return `<div class="it-text${p.cycle ? ' cy' : ''}"><div class="sec">${p.sec || s.sec}</div><h1>${p.title}${p.sub ? `<small>${p.sub}</small>` : ''}</h1><ul>${p.b.map((x, i) => { const h = (p.hl || []).find(a => a[0] === i); return `<li${i === p.gap ? ' class="gap"' : ''}>${h ? `<span class="mk" style="--hs:${t0 + h[1]}s${h[2] != null ? `;--he:${t0 + h[2]}s` : ''}">${x}</span>` : x}</li>`; }).join('')}</ul>${p.after || ''}</div>${p.video ? `<div class="it-ph vidph">${p.shot ? `<img class="vid-shot" src="img/${p.shot}.jpg">` : ''}<video src="img/${p.video}.mp4" data-t0="${t0 + (p.videoT || 0)}" muted playsinline preload="auto"></video><div class="vid-stills">${(p.stills || []).map(x => `<img src="img/${x}.jpg">`).join('')}</div></div>` : ''}<div class="it-ph${p.map ? ' map' : p.wide ? ' wide' : p.shots ? ' shots' : p.collage ? ' collage' : p.cycle ? ' cycle' : ''}">${ph}</div>`;
+}
+// desk の段。p.papers（{img}）の資料画像を、4列の格子に少し重ねて上の段から順に投げ置く。位置は固定の擬似乱数
+const DESK_COLS = [3, 21, 39, 57], DESK_ROWS = [6, 17, 28];
+function deskPart(p, t0) {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  // p.deskGroups: [枚数, 間隔(秒)] の組を順に。組と組のあいだに deskWait 秒あける（なければ一定間隔）
+  const at = []; let tt = .4;
+  (p.deskGroups || [[(p.papers || []).length, .45]]).forEach(([n, g], k) => { if (k) tt += p.deskWait || 0; for (let j = 0; j < n; j++) { at.push(tt); tt += g; } });
+  const sheets = (p.papers || []).map((x, i) => {
+    const l = (DESK_COLS[i % 4] + rnd() * 1.6 - .8).toFixed(1), t = (DESK_ROWS[Math.floor(i / 4)] + rnd() * 1.6 - .8).toFixed(1), r = (rnd() * 5 - 2.5).toFixed(1), ra = (rnd() * 14 - 7).toFixed(1);
+    return `<div class="doc pic" style="left:calc(var(--u) * ${l});top:calc(var(--u) * ${t});--r:${r}deg;--ra:${ra}deg;--t:${(t0 + at[i]).toFixed(2)}s"><img src="img/${x.img}.jpg"></div>`;
+  });
+  return `<div class="desk-sec">${p.sec || '計画'}</div><div class="desk">${sheets.join('')}</div>`;
+}
+// 資料ページ: アプリ画面のキャプチャを、切らずに高さをそろえて横に並べる。アニメーションなし。縦は上のラベルと下の署名の分を空け、横は 97u に収める
+function docPart(p) {
+  const sum = p.docs.reduce((a, d) => a + d.ar, 0), hh = Math.min(48, (97 - 1.6 * (p.docs.length - 1)) / sum);
+  const wh = (d, i) => `${p.ww ? 'width' : 'height'}:calc(var(--u) * ${(p.ww ? p.ww[i] : hh).toFixed(2)})`;
+  const one = (d, i) => d.stack
+    ? `<div class="doc-stack" style="${wh(d, i)}">${d.stack.map(x => `<img src="img/${x.img}.jpg">`).join('')}</div>`
+    : `<img style="${wh(d, i)}" src="img/${d.img}.jpg">`;
+  return `<div class="doc-lbl">${p.lbl}</div><div class="doc-shots">${p.docs.map(one).join('')}</div>`;
+}
+// 段に分けた intro は段ごとの HTML を返す（1段だけなら1要素）
+function introParts(s) {
+  if (s.parts.length < 2) return [s.parts[0].docs ? `<div class="it-part">${docPart(s.parts[0])}</div>` : s.parts[0].html ? `<div class="it-part">${s.parts[0].html}</div>` : introPart(s, s, 0, 0)];
+  let k0 = 0, t0 = 0;
+  return s.parts.map(p => { const h = `<div class="it-part">${p.desk ? deskPart(p, t0) : p.docs ? docPart(p) : p.html ? p.html : introPart(s, p, k0, t0)}</div>`; k0 += (p.photos || []).length; t0 += p.dur; return h; });
+}
+function introFg(s) { return introParts(s).join(''); }
+function dayFg(s) {
+  // 前の日の終点から続く日（s.pre）は、移動の矢印の間（出発地点へ向かう間）もこの日なので、タイトルと数字は冒頭から出し、写真は CT比の線が引かれ始めてから出す
+  const d0 = s.pre ? .4 : DAY_HEAD + .1, dt = s.pre ? .2 : DAY_HEAD, dp = s.pre ? 4.2 : DAY_HEAD + .3;
+  const st = (s.stats || []).map((x, k) => `<div style="--d:${(d0 + k * .3).toFixed(1)}s"><span class="v">${x.v}<small>${x.u}</small></span><span class="l">${x.l}</span></div>`).join('');
+  // 写真は再生中に順番に切り替える（PDF では全部並べる）
+  const lay = s.photoLayout, n = lay ? lay.length : s.photos == null ? 3 : s.photos, T = Math.min(4, ((s.dur || 20) - dp - 1.5) / Math.max(n - 1, 1));
+  // photoLayout: [左, 上, 幅, 高さ, 傾き] を u 単位で（画面全体の座標）。photoT で落ちる時刻（日の頭からの秒）を指定できる
+  const ph = Array.from({ length: n }, (_, k) => {
+    const [dx, dy, dr, ds] = lay ? ['0%', '0%', lay[k][4] + 'deg', 1] : DAY_DROP[k % DAY_DROP.length];
+    const pos = lay ? `;inset:auto;left:calc(var(--u) * ${(lay[k][0] - 46).toFixed(1)});top:calc(var(--u) * ${(lay[k][1] - 16.4).toFixed(1)});width:calc(var(--u) * ${lay[k][2]});height:calc(var(--u) * ${lay[k][3]})` : '';
+    const d = s.photoT ? s.photoT[k] : dp + k * T;
+    return `<div class="ph-i" data-k="${k + 1}" data-hint="📷 写真を置く&#10;img/${s.id}_${k + 1}.jpg" style="--d:${d.toFixed(1)}s;--dx:${dx};--dy:${dy};--dr:${dr};--ds:${ds}${(s.photoPos || [])[k] ? `;--op:${s.photoPos[k]}` : ''}${pos}"></div>`;
+  }).join('');
+  return `<div class="ov-stage"><div class="ov-head dy-title${s.pre ? ' abs' : ''}" style="left:calc(var(--u) * 46);--d:${dt}s">${s.title}</div>
+    <div class="dy-st1${s.pre ? ' abs' : ''}">${st}</div><div class="ph n${n}${lay ? ' lay' : ''}">${ph}</div>${ctLegend(s)}</div>
+    <div class="ov-credit">地図: 国土地理院タイル</div>`;
+}
+
+SLIDES.forEach((s, i) => {
+  const el = document.createElement('section');
+  el.className = 'slide' + (s.zoomOut ? ' zout' : '') + (s.still ? ' still' : '') + (i === 0 ? ' first' : '');
+  if (s.zoomOut) { el.style.setProperty('--zo', ZOUT_AT + 's'); el.style.setProperty('--zx', (s.dur - s.exit + .8) + 's'); el.style.setProperty('--zp', (s.dur - s.exit + .8) + 's'); }
+  const cover = s.layout === 'cover', ov = s.layout === 'overview', dy = s.layout === 'day', intro = s.layout === 'intro';
+  // intro レイアウトは続けて並ぶので、どれも最初の intro と同じ背景色にする
+  const gi = intro ? SLIDES.findIndex(x => x.layout === 'intro') : i;
+  const g = GRADS[gi % GRADS.length].split(',');
+  if (dy) s.phasesRef = SLIDES.find(x => x.layout === 'overview').phases;
+  el.innerHTML = `
+    ${ov ? ovBg(s) : dy ? dayBg(s) : intro ? `<div class="bg" style="--grad:linear-gradient(160deg,${g[0]},${g[1]})"></div>` : `<div class="bg" style="--grad:linear-gradient(160deg,${g[0]},${g[1]})" data-hint="📷 写真を置く&#10;img/${s.id}.jpg&#10;${s.cap}"></div>
+    <div class="shade"></div>`}
+    <div class="chips">
+      <span class="chip sp"></span>
+      <button class="chip live playbtn" type="button" title="再生 / 停止 (Space)"><span class="ico">⏸</span><span class="act">PAUSE</span></button>
+      <span class="chip live tm"></span>
+      ${i === 0 || i === SLIDES.length - 1 ? '' : `<span class="chip dur">${pageSecs(s, 0)}s</span>`}
+      <span class="chip pgn">${pageNo(i, 0)} / ${PAGES}</span>
+    </div>
+    ${cover ? '' : BOOK}
+    ${ov ? ovFg(s) : dy ? dayFg(s) : cover ? coverFg(s) : intro ? introFg(s) : `<div class="text">${s.parts.map(p => `<div class="part"><h1>${p.title}</h1><ul>${p.b.map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`}
+    <div class="bar live"><i></i></div>`;
+  deck.appendChild(el);
+  const load = (bg, name) => (function tryLoad(k) {
+    if (!bg || k >= EXTS.length) return;
+    const img = new Image();
+    img.onload = () => { bg.classList.add('has'); bg.appendChild(img); };
+    img.onerror = () => tryLoad(k + 1);
+    img.src = `img/${name}.${EXTS[k]}`;
+  })(0);
+  load(el.querySelector('.bg') || el.querySelector('.ov-photo'), s.id);
+  el.querySelectorAll('.ph-i:not(.map-i)').forEach(b => load(b, `${s.id}_${b.dataset.k}`));
+  el.querySelectorAll('.doc[data-m]').forEach(b => load(b, `${s.id}_m${b.dataset.m}`));
+  if (intro && s.parts.length > 1) introParts(s).slice(1).forEach((h, j) => {
+    const pk = j + 1;
+    const pe = document.createElement('section');
+    pe.className = 'slide print-only';
+    pe.innerHTML = `<div class="bg" style="--grad:linear-gradient(160deg,${g[0]},${g[1]})"></div>
+      <div class="chips"><span class="chip sp"></span><span class="chip dur">${pageSecs(s, pk)}s</span><span class="chip">${pageNo(i, pk)} / ${PAGES}</span></div>
+      ${BOOK}
+      ${h.replace('class="it-part"', 'class="it-part on"')}`;
+    deck.appendChild(pe);
+    pe.querySelectorAll('.ph-i:not(.map-i)').forEach(b => load(b, `${s.id}_${b.dataset.k}`));
+    pe.querySelectorAll('.doc[data-m]').forEach(b => load(b, `${s.id}_m${b.dataset.m}`));
+  });
+});
+
+const slides = [...document.querySelectorAll('.slide:not(.print-only)')];
+let cur = 0, auto = false, hold = false, advancing = false, t = 0, last = performance.now();
+
+function partAt(i, tt) {
+  let a = 0;
+  const ps = SLIDES[i].parts;
+  for (let k = 0; k < ps.length; k++) { if (tt < a + ps[k].dur) return k; a += ps[k].dur; }
+  return ps.length - 1;
+}
+function partStart(i, k) { return SLIDES[i].parts.slice(0, k).reduce((a, p) => a + p.dur, 0); }
+
+function show(n, tt) {
+  cur = Math.max(0, Math.min(n, slides.length - 1));
+  advancing = false;
+  // 出ていくスライドは、すぐ .on を外すと CSS の動きが消えて途中の状態（拡大した地図に大きい文字など）が一瞬見えるため、薄れ終わるまで .on を残す
+  slides.forEach((s, i) => {
+    clearTimeout(s._out);
+    if (i === cur) { s.classList.add('on'); s.classList.remove('out'); }
+    else if (s.classList.contains('on')) { s.classList.add('out'); s._out = setTimeout(() => s.classList.remove('on', 'out'), 800); }
+  });
+  document.querySelectorAll('video').forEach(v => v.pause());
+  t = tt || 0;
+  // 1ページ目は入るたびに、→ か AUTO を押すまで動き出さない
+  hold = cur === 0 && !tt && !auto;
+}
+
+function showPage(p) {
+  let i = PAGE0.length - 1;
+  while (i > 0 && PAGE0[i] >= p) i--;
+  const k = Math.min(Math.max(p - 1 - PAGE0[i], 0), SLIDES[i].parts.length - 1);
+  show(i, k ? partStart(i, k) : SLIDES[i].head || 0);
+}
+// 今の再生位置が属するページ番号。日別スライドの冒頭（前のページから続く動き）は、前のページの最後
+function curPage() {
+  const hd = SLIDES[cur].head || 0;
+  return t < hd && cur > 0 ? pageNo(cur - 1, SLIDES[cur - 1].parts.length - 1) : pageNo(cur, partAt(cur, t));
+}
+function next() {
+  startClock();
+  if (hold) { hold = false; last = performance.now(); return; }
+  const k = partAt(cur, t);
+  if (t < (SLIDES[cur].head || 0)) t = SLIDES[cur].head;   // 前のページから続く動きの途中なら、その動きの終わりへ
+  else if (k < SLIDES[cur].parts.length - 1) t = partStart(cur, k + 1);
+  else if (SLIDES[cur].exit && !advancing && t <= SLIDES[cur].dur - SLIDES[cur].exit + .01) {
+    // 次のページへ移る動きが最後にあるページ: まず止まる位置（完成した状態）まで進め、次に押すと移る動きが始まる
+    const rest = SLIDES[cur].dur - SLIDES[cur].exit;
+    if (t >= rest - .01) advancing = true; else t = rest;
+  } else show(cur + 1);
+}
+function prev() {
+  const k = partAt(cur, t);
+  if (k > 0) t = partStart(cur, k - 1);
+  else if (cur > 0) show(cur - 1, SLIDES[cur].layout === 'day' ? SLIDES[cur - 1].dur - (SLIDES[cur - 1].exit || 0) - .001 : partStart(cur - 1, SLIDES[cur - 1].parts.length - 1));   // 次のページへの動きが前ページの最後にある場合は、前ページの完成した状態へ戻る
+}
+function toggleAuto() {
+  if (!auto && cur === slides.length - 1 && t >= SLIDES[cur].dur) show(0);
+  auto = !auto;
+  if (auto) { hold = false; startClock(); }
+  last = performance.now();
+}
+// 毎フレーム書き換えると、クリック中に要素の中身が差し替わりボタン操作が拾えなくなるため、変化したときだけ更新する
+function setText(el, v) { if (el.textContent !== v) el.textContent = v; }
+// 進捗バー: 各ページの幅は「自分の内容 + 次のページへの動き」。日別スライドの冒頭の動きは前のページの最後なので、前のページのバーを最後まで進め、内容が始まるところで 0 から始める
+function barFrac() {
+  const S = SLIDES, hd = S[cur].head || 0, span = i => S[i].dur - (S[i].head || 0) + ((S[i + 1] || {}).head || 0);
+  // barPart: ページ（段）ごとにバーを0から満たす
+  if (S[cur].barPart) { const k = partAt(cur, t); return Math.min(Math.max((t - partStart(cur, k)) / S[cur].parts[k].dur, 0), 1); }
+  if (t < hd && cur > 0) return Math.min((S[cur - 1].dur - (S[cur - 1].head || 0) + t) / span(cur - 1), 1);
+  return Math.min(Math.max((t - hd) / span(cur), 0), 1);
+}
+function render() {
+  const s = slides[cur], d = SLIDES[cur].dur;
+  s.querySelector('.bar i').style.width = (barFrac() * 100) + '%';
+  setText(s.querySelector('.tm'), clockText());
+  const pb = s.querySelector('.playbtn');
+  pb.classList.toggle('off', !auto);
+  s.querySelector('.tm').classList.toggle('run', auto);
+  setText(pb.querySelector('.ico'), auto ? '⏸' : '▶');
+  setText(pb.querySelector('.act'), auto ? 'PAUSE' : 'START');
+  // CSSアニメーション（表紙・写真のズーム等）も再生位置を t に同期させ、停止中は止める
+  s.getAnimations({ subtree: true }).forEach(an => {
+    if (!(an instanceof CSSAnimation)) return;
+    if (an.playState === 'running') an.pause();
+    // 前の日から続く冒頭の動き（carry・前の日の線の色替え）は off でずらさず、再生位置そのままの時刻で動かす（負の時間にすると始まらないため、既存の動きの方をずらしている）
+    const tg = SLIDES[cur].off < 0 && an.effect && an.effect.target, ab = tg && (tg.closest('.carry, .abs'));
+    const ct = (t + (ab ? 0 : SLIDES[cur].off || 0)) * 1000;
+    // 始まる前・終わった後の動きは、同じ状態のままなら書き換えない（地図の線など 1000 本以上あり、毎コマ全部書くと重い）
+    if (an._end === undefined) { const g = an.effect.getComputedTiming(); an._end = g.endTime; an._del = g.delay; }
+    const st = ct <= an._del ? 0 : ct >= an._end ? 2 : 1;
+    if (st !== 1 && an._st === st && an.playState === 'paused') return;
+    an._st = st;
+    an.currentTime = ct;
+  });
+  // 動画は再生位置 t に合わせて動かす（止まっている間は止め、ずれたら合わせ直す）
+  s.querySelectorAll('video[data-t0]').forEach(v => {
+    const g = t - +v.dataset.t0, len = v.duration || 0, want = Math.min(Math.max(g, 0), Math.max(len - .05, 0));
+    if (!hold && g >= 0 && g < len - .05) { if (Math.abs(v.currentTime - want) > .3) v.currentTime = want; if (v.paused) v.play().catch(() => {}); }
+    else { if (!v.paused) v.pause(); if (Math.abs(v.currentTime - want) > .03) v.currentTime = want; }
+  });
+  // 数字は線が描かれる区間（日ごと）に合わせて増やす。ovBg の描画タイミングと同じ式
+  const tNow = t;
+  s.querySelectorAll('.cnt').forEach(el => {
+    const t = SLIDES[cur].still ? 999 : tNow;   // still は最初から最終値
+    const st = JSON.parse(el.dataset.steps), dec = +el.dataset.dec, ph = SLIDES[cur].phases;
+    const start = {};   // 暦日 → その日の線が描き始まる時刻
+    ph.forEach((p, k) => p.days.forEach((d, n) => { start[d] = 2 + k * 5 + n * 0.6; }));
+    let v = 0;
+    if (el.dataset.ratio) {
+      // CT比: 移動中（線が描かれている間）は直近の区間の移動平均をリアルタイムで出し、
+      // 止まる（フェーズの線を描き終える・最後）ところでそこまでの累積平均に着地してラベルも「平均」に替える。止まっている間は動かさない。
+      // リアルタイム値は描画時間のみを数えた時刻 τ で補間する
+      const cl = x => Math.min(Math.max(x, 0), 1);
+      const AVG = SLIDES[cur].stats.find(x => x.ratio).avg;
+      const days = Object.keys(start).map(d => start[d]);
+      const tau = tt => days.reduce((s, a) => s + Math.min(Math.max(tt - a, 0), 0.6), 0);
+      const pts = st.map(([pos, val]) => { const d = Math.floor(pos) + 1; return [tau((start[d] || start[d - 1] + 0.6) + (pos - Math.floor(pos)) * 0.6), val]; });
+      const run = tt => {
+        const x = tau(tt);
+        if (x >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
+        for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) return pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * cl((x - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0] || 1));
+        return pts[0][1];
+      };
+      const lbl = el.parentElement.nextElementSibling;
+      if (!lbl.dataset.o) lbl.dataset.o = lbl.textContent;
+      let label = lbl.dataset.o;
+      v = pts[0][1];
+      ph.forEach((p, k) => {
+        const ts = start[p.days[0]], te = start[p.days[p.days.length - 1]] + 0.6;
+        if (t < ts) return;
+        if (t >= te) { v = AVG[k]; label = 'CT比（平均）'; return; }
+        label = lbl.dataset.o;
+        const from = k ? AVG[k - 1] : run(ts);
+        v = from + (run(t) - from) * cl((t - ts) / 0.3);
+        v += (AVG[k] - v) * cl((t - (te - 0.6)) / 0.6);
+      });
+      if (lbl.textContent !== label) lbl.textContent = label;
+    } else {
+      ph.forEach((p, k) => p.days.forEach((d, n) => {
+        const a = start[d], prev = d > 1 ? st[d - 2] : 0;
+        const x = Math.min(Math.max((t - a) / 0.6, 0), 1);
+        if (t >= a) v = prev + (st[d - 1] - prev) * (1 - (1 - x) * (1 - x));
+      }));
+    }
+    setText(el, el.dataset.ratio && t < 2 ? '–' : v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }));
+  });
+  const k = partAt(cur, t), pg = curPage();
+  setText(s.querySelector('.pgn'), pg + ' / ' + PAGES);
+  if (location.hash !== '#' + pg) history.replaceState(null, '', '#' + pg);
+  s.querySelectorAll('.part, .it-part').forEach((p, j) => p.classList.toggle('on', j === k));
+}
+function tick(now) {
+  const dt = (now - last) / 1000; last = now;
+  if (!hold) {
+    if (auto) {
+      t += dt;
+      if (t >= SLIDES[cur].dur) {
+        if (cur < slides.length - 1) show(cur + 1); else { t = SLIDES[cur].dur; auto = false; }
+      }
+    } else {
+      // 手動のときも動きは進めるが、今の段（半ページ）の終わりで止める。次へは押したときだけ進む
+      const k = partAt(cur, t), n = SLIDES[cur].parts.length, end = partStart(cur, k) + SLIDES[cur].parts[k].dur;
+      const S = SLIDES[cur], lim = k < n - 1 ? end - 0.001 : advancing ? end : end - (S.exit || 0);
+      t = Math.min(t + dt, lim);
+      if (advancing && t >= S.dur) show(cur + 1);
+    }
+  }
+  render();
+  requestAnimationFrame(tick);
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') next();
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') prev();
+  else if (e.key === ' ') { e.preventDefault(); toggleAuto(); }
+  else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'g' || e.key === 'G') { const f = document.getElementById('frame169'); f.hidden = !f.hidden; }
+});
+document.addEventListener('click', e => {
+  if (e.target.closest('.playbtn')) { toggleAuto(); return; }
+  if (e.target.closest('.chips')) return;
+  if (e.clientX > innerWidth / 2) next(); else prev();
+});
+const h = parseInt(location.hash.slice(1));
+showPage(isNaN(h) ? 1 : h);
+requestAnimationFrame(now => { last = now; tick(now); });
+</script>
+</body>
+</html>
