@@ -34,6 +34,16 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; colo
 .slide:not(.first) .chips .chip:not(.sp) { opacity: .6; transition: opacity .2s; }
 .slide:not(.first) .chips .chip:not(.sp):hover { opacity: 1; }
 .tm.run::before { content: '▶'; margin-right: .5em; }
+/* スマホ操作との接続表示（PAUSE の左の丸）。?room= を付けて開いたときだけ出す。灰=未接続 / 緑=接続中 / 橙=接続確認 / 青=操作を受信 / 赤=切断 */
+/* スマホ操作でロック中（remote.js が data-ro を付ける）は、再生ボタンと右下の操作の文字列を隠す */
+html[data-ro] .playbtn, html[data-ro] .hint { display: none; }
+.rdot { display: none; }
+html[data-rs] .rdot { display: inline-flex; }
+.rdot i { width: calc(var(--u) * 1.3); height: calc(var(--u) * 1.3); border-radius: 50%; background: #5b6472; transition: background .15s, box-shadow .15s; }
+html[data-rs=on] .rdot i { background: #2fd27a; box-shadow: 0 0 0 calc(var(--u) * .3) rgba(47,210,122,.27); }
+html[data-rs=ping] .rdot i { background: #ffb020; box-shadow: 0 0 0 calc(var(--u) * .5) rgba(255,176,32,.4); }
+html[data-rs=cmd] .rdot i { background: #4da3ff; box-shadow: 0 0 0 calc(var(--u) * .5) rgba(77,163,255,.4); }
+html[data-rs=lost] .rdot i { background: #ff4d4d; box-shadow: 0 0 0 calc(var(--u) * .3) rgba(255,77,77,.33); }
 .playbtn { box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
 .playbtn .ico { color: #fff; font-size: 1.05em; line-height: 1; }
 .text { z-index: 2; position: absolute; left: calc(var(--u) * 2.6); right: calc(var(--u) * 2.6); bottom: calc(var(--u) * 3.6); }
@@ -394,7 +404,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; colo
 </head>
 <body>
 <div class="deck" id="deck"></div>
-<div id="frame169"></div>
+<div id="frame169" hidden></div>
 <div class="hint">← → 移動 / Space 自動送り切替 / F 全画面</div>
 <script src="slides.js"></script>
 <script src="track.js"></script>
@@ -975,6 +985,7 @@ SLIDES.forEach((s, i) => {
     <div class="shade"></div>`}
     <div class="chips">
       <span class="chip sp"></span>
+      <span class="chip live rdot" title="スマホ操作との接続"><i></i></span>
       <button class="chip live playbtn" type="button" title="再生 / 停止 (Space)"><span class="ico">⏸</span><span class="act">PAUSE</span></button>
       <span class="chip live tm"></span>
       ${i === 0 || i === SLIDES.length - 1 ? '' : `<span class="chip dur">${pageSecs(s, 0)}s</span>`}
@@ -1019,6 +1030,35 @@ function partAt(i, tt) {
 }
 function partStart(i, k) { return SLIDES[i].parts.slice(0, k).reduce((a, p) => a + p.dur, 0); }
 
+// 見せ場: スマホ操作の接続中（かつ手動）は、写真が落ちる時刻・下線が引かれ始める時刻で止まり、「次」で先へ進む。
+// 1 秒以内に続くものは 1 つにまとめる。remoteOn は remote.js が、スマホが接続している間だけ true にする
+let remoteOn = false;
+const stepMode = () => remoteOn && !auto;
+// スマホ接続中は、スライド側のキー・クリック操作を無効にする（スマホ 1 本に絞る）。Esc を 2 秒以内に 3 回押すと解除（非常用。解除はこのページを開いている間続く）
+let remoteUnlock = false, escCount = 0, escAt = 0;
+const remoteLocked = () => remoteOn && !remoteUnlock;
+function stopsOf(i) {
+  const S = SLIDES[i];
+  if (S._stops) return S._stops;
+  const raw = [];
+  (S.photoT || []).forEach(x => raw.push({ t: x, ph: 1 }));
+  S.parts.forEach((p, k) => (p.photoT || []).forEach(x => raw.push({ t: partStart(i, k) + x, ph: 1 })));
+  (S.hl || []).forEach(h => raw.push({ t: h[1], line: h[0] }));
+  raw.sort((a, b) => a.t - b.t);
+  const out = [];
+  raw.forEach(r => {
+    const g = out[out.length - 1];
+    if (g && r.t - g.last < 1) { g.last = r.t; g.photos += r.ph || 0; if (r.line != null) g.line = r.line; }
+    else out.push({ t: r.t, last: r.t, photos: r.ph || 0, line: r.line != null ? r.line : null });
+  });
+  return (S._stops = out);
+}
+// ページ（段）k の中の見せ場。段の頭すぐ（0.3 秒以内）に出るものは、止めずにそのまま見せる
+function stopsIn(i, k) {
+  const a = partStart(i, k), b = a + SLIDES[i].parts[k].dur;
+  return stopsOf(i).filter(s => s.t > a + .3 && s.t < b);
+}
+
 function show(n, tt) {
   cur = Math.max(0, Math.min(n, slides.length - 1));
   advancing = false;
@@ -1049,7 +1089,9 @@ function next() {
   startClock();
   if (hold) { hold = false; last = performance.now(); return; }
   const k = partAt(cur, t);
+  const stop = stepMode() && stopsIn(cur, k).find(s => s.t > t);
   if (t < (SLIDES[cur].head || 0)) t = SLIDES[cur].head;   // 前のページから続く動きの途中なら、その動きの終わりへ
+  else if (stop) t = stop.t;   // 見せ場まで進める（スマホ操作中）
   else if (k < SLIDES[cur].parts.length - 1) t = partStart(cur, k + 1);
   else if (SLIDES[cur].exit && !advancing && t <= SLIDES[cur].dur - SLIDES[cur].exit + .01) {
     // 次のページへ移る動きが最後にあるページ: まず止まる位置（完成した状態）まで進め、次に押すと移る動きが始まる
@@ -1059,6 +1101,14 @@ function next() {
 }
 function prev() {
   const k = partAt(cur, t);
+  if (stepMode()) {
+    // スマホ操作中: 出した見せ場を 1 つ引っ込める。なければ前のページの完成した状態へ戻る
+    const shown = stopsIn(cur, k).filter(s => s.t <= t).pop();
+    if (shown) { t = shown.t - .001; return; }
+    if (k > 0) { t = partStart(cur, k) - .001; return; }
+    if (cur > 0) show(cur - 1, SLIDES[cur - 1].dur - (SLIDES[cur - 1].exit || 0) - .001);
+    return;
+  }
   if (k > 0) t = partStart(cur, k - 1);
   else if (cur > 0) show(cur - 1, SLIDES[cur].layout === 'day' ? SLIDES[cur - 1].dur - (SLIDES[cur - 1].exit || 0) - .001 : partStart(cur - 1, SLIDES[cur - 1].parts.length - 1));   // 次のページへの動きが前ページの最後にある場合は、前ページの完成した状態へ戻る
 }
@@ -1169,7 +1219,9 @@ function tick(now) {
     } else {
       // 手動のときも動きは進めるが、今の段（半ページ）の終わりで止める。次へは押したときだけ進む
       const k = partAt(cur, t), n = SLIDES[cur].parts.length, end = partStart(cur, k) + SLIDES[cur].parts[k].dur;
-      const S = SLIDES[cur], lim = k < n - 1 ? end - 0.001 : advancing ? end : end - (S.exit || 0);
+      const S = SLIDES[cur];
+      let lim = k < n - 1 ? end - 0.001 : advancing ? end : end - (S.exit || 0);
+      if (stepMode()) { const stop = stopsIn(cur, k).find(s => s.t > t); if (stop) lim = Math.min(lim, stop.t - .001); }   // 次の見せ場の手前で止める
       t = Math.min(t + dt, lim);
       if (advancing && t >= S.dur) show(cur + 1);
     }
@@ -1178,6 +1230,13 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const n = performance.now(); escCount = n - escAt < 2000 ? escCount + 1 : 1; escAt = n;
+    if (escCount >= 3 && remoteOn) remoteUnlock = true;
+    return;
+  }
+  // スマホ接続中は、全画面（F）とガイド（G）以外のキー操作を受け付けない
+  if (remoteLocked() && !['f', 'F', 'g', 'G'].includes(e.key)) { if (e.key === ' ') e.preventDefault(); return; }
   if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') next();
   else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') prev();
   else if (e.key === ' ') { e.preventDefault(); toggleAuto(); }
@@ -1186,6 +1245,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'g' || e.key === 'G') { const f = document.getElementById('frame169'); f.hidden = !f.hidden; }
 });
 document.addEventListener('click', e => {
+  if (remoteLocked()) return;
   if (e.target.closest('.playbtn')) { toggleAuto(); return; }
   if (e.target.closest('.chips')) return;
   if (e.clientX > innerWidth / 2) next(); else prev();
@@ -1194,5 +1254,6 @@ const h = parseInt(location.hash.slice(1));
 showPage(isNaN(h) ? 1 : h);
 requestAnimationFrame(now => { last = now; tick(now); });
 </script>
+<script src="remote.js"></script>
 </body>
 </html>
