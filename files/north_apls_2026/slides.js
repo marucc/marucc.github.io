@@ -145,6 +145,7 @@ window.SLIDES = [
     "sec": "なぜ参加したか",
     "title": "TJAR、IBUKI、そして大北アルプス",
     "id": "ibuki",
+    "noStops": true,
     "barPart": true,
     "note": "",
     "layout": "intro",
@@ -456,17 +457,6 @@ window.SLIDES = [
           47.7
         ],
         "dur": 3
-      },
-      {
-        "title": "水・食料 計画",
-        "lbl": "水・食料 計画　資金計画（現金）",
-        "docs": [
-          {
-            "img": "food_f8",
-            "ar": 1.043
-          }
-        ],
-        "dur": 3
       }
     ],
     "barPart": true
@@ -620,6 +610,28 @@ window.SLIDES = [
         "ww": [
           46.65,
           46.65
+        ],
+        "dur": 3
+      }
+    ],
+    "barPart": true
+  },
+  {
+    "sec": "計画",
+    "cap": "資金計画（アプリ画面）",
+    "title": "資金計画",
+    "id": "cash_docs",
+    "note": "",
+    "layout": "intro",
+    "parts": [
+      {
+        "title": "資金計画",
+        "lbl": "資金計画（現金）",
+        "docs": [
+          {
+            "img": "food_f8",
+            "ar": 1.043
+          }
         ],
         "dur": 3
       }

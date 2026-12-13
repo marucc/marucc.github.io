@@ -38,7 +38,10 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; colo
 /* スマホ操作でロック中（remote.js が data-ro を付ける）は、再生ボタンと右下の操作の文字列を隠す */
 html[data-ro] .playbtn, html[data-ro] .hint { display: none; }
 .rdot { display: none; }
-html[data-rs] .rdot { display: inline-flex; }
+html[data-rs] .rdot { display: inline-flex; align-items: center; gap: calc(var(--u) * .6); }
+/* スマホの「接続確認」で出る番号（運営が、自分の画面の番号をスマホで選ぶ） */
+.rdot b { font-size: calc(var(--u) * 1.3); font-weight: 600; color: rgba(255,255,255,.55); line-height: 1; }
+.rdot b:empty { display: none; }
 .rdot i { width: calc(var(--u) * 1.3); height: calc(var(--u) * 1.3); border-radius: 50%; background: #5b6472; transition: background .15s, box-shadow .15s; }
 html[data-rs=on] .rdot i { background: #2fd27a; box-shadow: 0 0 0 calc(var(--u) * .3) rgba(47,210,122,.27); }
 html[data-rs=ping] .rdot i { background: #ffb020; box-shadow: 0 0 0 calc(var(--u) * .5) rgba(255,176,32,.4); }
@@ -269,7 +272,8 @@ html[data-rs=lost] .rdot i { background: #ff4d4d; box-shadow: 0 0 0 calc(var(--u
 .slide.on .it-ph .ph-i.map-i { animation: ph-drop .8s cubic-bezier(.2,.8,.3,1.15) var(--d) both; }
 /* desk: 計画の紙を机に次々と投げ置く段。紙は傾けて散らし、量で見せる */
 .desk-sec { z-index: 3; position: absolute; left: calc(var(--u) * 3.2); top: calc(var(--u) * 2.6); font-size: calc(var(--u) * 1.4); letter-spacing: .12em; color: #8ab4ff; }
-.desk { position: absolute; inset: 0; }
+/* 横長の画面では、資料の塊（16:9 の枠 100u の幅）を、画面の中央に置く。段組はそのまま */
+.desk { position: absolute; top: 0; bottom: 0; left: calc((100% - var(--u) * 100) / 2); width: calc(var(--u) * 100); }
 .desk .doc { z-index: 2; position: absolute; width: calc(var(--u) * 50); height: calc(var(--u) * 32); opacity: 0; transform: rotate(var(--r)); overflow: hidden; border: 1px solid rgba(0,0,0,.1); color: #2b2a26; box-shadow: 0 2px 6px rgba(0,0,0,.4);
   background-color: #f6f2e7;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .36 0 0 0 0 .25 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(135deg, rgba(255,255,255,.55), rgba(120,100,60,.07)); }
@@ -424,6 +428,7 @@ const clockText = () => { if (clock0 != null && clockEnd == null && cur === SLID
 
 // 表紙の動きは導入が終わる 6.9 秒（タイトルの移動が 6.6 秒で終わる）から始める。目次は 7 秒に出る
 const COVER_OFF = 6.9;
+const TOC_AT = 7;   // 目次が出る時刻（表紙の動きの時間。スマホ操作では「メニュー表示」の見せ場になる）
 // 日別スライドの冒頭は、前のページから続く「灰色になって拡大」の動き（約 2.7 秒）。ページ番号・URL・戻るときは前のページの最後として扱い、文字や CT比の線はこのあと出す
 const DAY_HEAD = 2.7;
 // 前の日が zoomOut で終わる日は、冒頭に「前の終点 → この日の出発地点」を矢印で結ぶ動きが入る（前の日は、その矢印が見える範囲まで寄せて終わる）。既存の動き（ズーム等）はこの秒数だけ後ろにずらす（再生位置の同期で負の時間を使う）
@@ -464,9 +469,9 @@ function coverBg() {
 }
 const TOC_COLORS = ['#ffb347', '#4fd1c5', '#f687b3'];
 function coverFg(s) {
-  const items = s.toc.map((x, k) => `<li style="--c:${TOC_COLORS[k % 3]};--d:${(7.6 + k * 1.2).toFixed(1)}s"><span class="n">${x.n}</span><span class="t">${x.t}</span><span class="s">${x.s}</span></li>`).join('');
+  const items = s.toc.map((x, k) => `<li style="--c:${TOC_COLORS[k % 3]};--d:${(TOC_AT + .6 + k * 1.2).toFixed(1)}s"><span class="n">${x.n}</span><span class="t">${x.t}</span><span class="s">${x.s}</span></li>`).join('');
   return `<div class="cv-title"><h1>${s.title}</h1><p>${s.sub}</p>${s.name ? `<p class="nm">${s.name}</p>` : ''}</div>
-    <div class="cv-toc"><div class="hd" style="--d:7s">目次</div><ul>${items}</ul></div>`;
+    <div class="cv-toc"><div class="hd" style="--d:${TOC_AT}s">目次</div><ul>${items}</ul></div>`;
 }
 
 // 全体像: 地図タイル(地理院)の上に、フェーズ順に軌跡を描き、右にフェーズと数字を出す
@@ -926,11 +931,16 @@ function introPart(s, p, k0, t0) {
 }
 // desk の段。p.papers（{img}）の資料画像を、4列の格子に少し重ねて上の段から順に投げ置く。位置は固定の擬似乱数
 const DESK_COLS = [3, 21, 39, 57], DESK_ROWS = [6, 17, 28];
+// p.deskGroups: [枚数, 間隔(秒)] の組を順に。組と組のあいだに deskWait 秒あける（なければ一定間隔）。
+// at: 資料ごとの落ちる時刻、starts: 組ごとの最初の時刻、counts: 組ごとの枚数
+function deskTimes(p) {
+  const at = [], starts = [], counts = []; let tt = .4;
+  (p.deskGroups || [[(p.papers || []).length, .45]]).forEach(([n, g], k) => { if (k) tt += p.deskWait || 0; starts.push(tt); counts.push(n); for (let j = 0; j < n; j++) { at.push(tt); tt += g; } });
+  return { at, starts, counts };
+}
 function deskPart(p, t0) {
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  // p.deskGroups: [枚数, 間隔(秒)] の組を順に。組と組のあいだに deskWait 秒あける（なければ一定間隔）
-  const at = []; let tt = .4;
-  (p.deskGroups || [[(p.papers || []).length, .45]]).forEach(([n, g], k) => { if (k) tt += p.deskWait || 0; for (let j = 0; j < n; j++) { at.push(tt); tt += g; } });
+  const { at } = deskTimes(p);
   const sheets = (p.papers || []).map((x, i) => {
     const l = (DESK_COLS[i % 4] + rnd() * 1.6 - .8).toFixed(1), t = (DESK_ROWS[Math.floor(i / 4)] + rnd() * 1.6 - .8).toFixed(1), r = (rnd() * 5 - 2.5).toFixed(1), ra = (rnd() * 14 - 7).toFixed(1);
     return `<div class="doc pic" style="left:calc(var(--u) * ${l});top:calc(var(--u) * ${t});--r:${r}deg;--ra:${ra}deg;--t:${(t0 + at[i]).toFixed(2)}s"><img src="img/${x.img}.jpg"></div>`;
@@ -985,7 +995,7 @@ SLIDES.forEach((s, i) => {
     <div class="shade"></div>`}
     <div class="chips">
       <span class="chip sp"></span>
-      <span class="chip live rdot" title="スマホ操作との接続"><i></i></span>
+      <span class="chip live rdot" title="スマホ操作との接続"><i></i><b></b></span>
       <button class="chip live playbtn" type="button" title="再生 / 停止 (Space)"><span class="ico">⏸</span><span class="act">PAUSE</span></button>
       <span class="chip live tm"></span>
       ${i === 0 || i === SLIDES.length - 1 ? '' : `<span class="chip dur">${pageSecs(s, 0)}s</span>`}
@@ -1034,29 +1044,50 @@ function partStart(i, k) { return SLIDES[i].parts.slice(0, k).reduce((a, p) => a
 // 1 秒以内に続くものは 1 つにまとめる。remoteOn は remote.js が、スマホが接続している間だけ true にする
 let remoteOn = false;
 const stepMode = () => remoteOn && !auto;
-// スマホ接続中は、スライド側のキー・クリック操作を無効にする（スマホ 1 本に絞る）。Esc を 2 秒以内に 3 回押すと解除（非常用。解除はこのページを開いている間続く）
-let remoteUnlock = false, escCount = 0, escAt = 0;
+// スマホ接続中は、スライド側のキー・クリック操作を無効にする（スマホ 1 本に絞る）。U キーを 2 秒以内に 3 回押すと解除（非常用。解除はこのページを開いている間続く）
+// Esc は全画面の解除に使われてページに届かないことがあるため、解除のキーにしない
+let remoteUnlock = false, unlockCount = 0, unlockAt = 0;
 const remoteLocked = () => remoteOn && !remoteUnlock;
 function stopsOf(i) {
   const S = SLIDES[i];
   if (S._stops) return S._stops;
+  // 日別のページと、noStops のスライドは、写真などを自動で出し、操作はページ送りだけにする
+  if (S.noStops || S.layout === 'day') return (S._stops = []);
   const raw = [];
   (S.photoT || []).forEach(x => raw.push({ t: x, ph: 1 }));
   S.parts.forEach((p, k) => (p.photoT || []).forEach(x => raw.push({ t: partStart(i, k) + x, ph: 1 })));
   (S.hl || []).forEach(h => raw.push({ t: h[1], line: h[0] }));
+  // 操作で出す場面（cue）: 表紙の目次、机の資料の組、動画の再生開始。force は、段の頭すぐでも見せ場にする
+  if (S.layout === 'cover') raw.push({ t: TOC_AT - (S.off || 0), cue: 'メニューを表示', tag: 'メニュー表示', force: 1 });
+  S.parts.forEach((p, k) => { if (p.desk && p.deskGroups) { const d = deskTimes(p); d.starts.forEach((a, j) => { if (j > 0) raw.push({ t: partStart(i, k) + a, cue: `計画書 ${d.counts[j]}枚を表示`, tag: '計画書表示' }); }); } });   // 最初の組は、操作を待たずに出す
+  if (S.video) raw.push({ t: S.videoT || 0, cue: '動画を再生', tag: '動画再生' });
   raw.sort((a, b) => a.t - b.t);
   const out = [];
   raw.forEach(r => {
     const g = out[out.length - 1];
-    if (g && r.t - g.last < 1) { g.last = r.t; g.photos += r.ph || 0; if (r.line != null) g.line = r.line; }
-    else out.push({ t: r.t, last: r.t, photos: r.ph || 0, line: r.line != null ? r.line : null });
+    if (g && r.t - g.last < 1) { g.last = r.t; g.photos += r.ph || 0; if (r.line != null) g.line = r.line; if (r.cue) { g.cue = r.cue; g.tag = r.tag; } if (r.force) g.force = 1; }
+    else out.push({ t: r.t, last: r.t, photos: r.ph || 0, line: r.line != null ? r.line : null, cue: r.cue || null, tag: r.tag || null, force: r.force || 0 });
   });
   return (S._stops = out);
 }
-// ページ（段）k の中の見せ場。段の頭すぐ（0.3 秒以内）に出るものは、止めずにそのまま見せる
+// ページ（段）k の中の見せ場。段の頭すぐ（0.3 秒以内）に出るものは、止めずにそのまま見せる（force は除く）
 function stopsIn(i, k) {
   const a = partStart(i, k), b = a + SLIDES[i].parts[k].dur;
-  return stopsOf(i).filter(s => s.t > a + .3 && s.t < b);
+  return stopsOf(i).filter(s => s.t > a + (s.force ? 0 : .3) && s.t < b);
+}
+
+// 動画の操作（スマホから）。動画の位置は、ページの時刻 t から決まる。止める間は t を進めない。
+// 動画が始まる前（見せ場を出す前）は null
+let vidPause = false;
+const vidEl = () => document.querySelector('.slide.on video[data-t0]');
+function vidInfo() {
+  const v = vidEl(); if (!v || !v.duration) return null;
+  const g = t - +v.dataset.t0;
+  return g < 0 ? null : { t: Math.min(g, v.duration), d: v.duration, p: vidPause };
+}
+function vidSeek(sec) {
+  const v = vidEl(); if (!v || !v.duration) return;
+  t = +v.dataset.t0 + Math.min(Math.max(sec, 0), v.duration - .05);
 }
 
 function show(n, tt) {
@@ -1069,6 +1100,7 @@ function show(n, tt) {
     else if (s.classList.contains('on')) { s.classList.add('out'); s._out = setTimeout(() => s.classList.remove('on', 'out'), 800); }
   });
   document.querySelectorAll('video').forEach(v => v.pause());
+  vidPause = false;
   t = tt || 0;
   // 1ページ目は入るたびに、→ か AUTO を押すまで動き出さない
   hold = cur === 0 && !tt && !auto;
@@ -1087,7 +1119,13 @@ function curPage() {
 }
 function next() {
   startClock();
-  if (hold) { hold = false; last = performance.now(); return; }
+  if (hold) {
+    hold = false; last = performance.now();
+    // スマホ操作では、最初の見せ場が段の頭すぐ（表紙のメニュー表示）にあれば、開始の操作でそこまで進める
+    const first = stepMode() && stopsIn(cur, 0).find(s => s.t > t);
+    if (first && first.force) t = first.t;
+    return;
+  }
   const k = partAt(cur, t);
   const stop = stepMode() && stopsIn(cur, k).find(s => s.t > t);
   if (t < (SLIDES[cur].head || 0)) t = SLIDES[cur].head;   // 前のページから続く動きの途中なら、その動きの終わりへ
@@ -1154,7 +1192,7 @@ function render() {
   // 動画は再生位置 t に合わせて動かす（止まっている間は止め、ずれたら合わせ直す）
   s.querySelectorAll('video[data-t0]').forEach(v => {
     const g = t - +v.dataset.t0, len = v.duration || 0, want = Math.min(Math.max(g, 0), Math.max(len - .05, 0));
-    if (!hold && g >= 0 && g < len - .05) { if (Math.abs(v.currentTime - want) > .3) v.currentTime = want; if (v.paused) v.play().catch(() => {}); }
+    if (!hold && !vidPause && g >= 0 && g < len - .05) { if (Math.abs(v.currentTime - want) > .3) v.currentTime = want; if (v.paused) v.play().catch(() => {}); }
     else { if (!v.paused) v.pause(); if (Math.abs(v.currentTime - want) > .03) v.currentTime = want; }
   });
   // 数字は線が描かれる区間（日ごと）に合わせて増やす。ovBg の描画タイミングと同じ式
@@ -1210,7 +1248,7 @@ function render() {
 }
 function tick(now) {
   const dt = (now - last) / 1000; last = now;
-  if (!hold) {
+  if (!hold && !vidPause) {
     if (auto) {
       t += dt;
       if (t >= SLIDES[cur].dur) {
@@ -1230,9 +1268,9 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') {
-    const n = performance.now(); escCount = n - escAt < 2000 ? escCount + 1 : 1; escAt = n;
-    if (escCount >= 3 && remoteOn) remoteUnlock = true;
+  if (e.key === 'u' || e.key === 'U') {
+    const n = performance.now(); unlockCount = n - unlockAt < 2000 ? unlockCount + 1 : 1; unlockAt = n;
+    if (unlockCount >= 3 && remoteOn) remoteUnlock = true;
     return;
   }
   // スマホ接続中は、全画面（F）とガイド（G）以外のキー操作を受け付けない
