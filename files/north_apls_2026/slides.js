@@ -769,16 +769,16 @@ window.SLIDES = [
         ]
       },
       {
-        "v": "0.90",
+        "v": "0.91",
         "u": "",
         "l": "CT比（移動）",
         "dec": 2,
         "ratio": 1,
         "avg": [
-          0.9,
+          0.97,
+          0.95,
           0.91,
-          0.89,
-          0.9
+          0.91
         ],
         "curve": [
           [
@@ -787,139 +787,139 @@ window.SLIDES = [
           ],
           [
             0.567,
-            0.72
+            0.86
           ],
           [
             0.673,
-            0.73
+            0.87
           ],
           [
             0.765,
-            0.75
+            0.87
           ],
           [
             1.679,
-            0.81
+            0.93
           ],
           [
-            2,
-            0.85
-          ],
-          [
-            2.112,
-            1.02
-          ],
-          [
-            2.357,
-            1.1
-          ],
-          [
-            2.618,
+            2.0,
             0.98
           ],
           [
-            3,
-            1.01
+            2.112,
+            1.12
           ],
           [
-            4.3,
-            0.97
+            2.357,
+            1.18
           ],
           [
-            6.472,
-            0.83
-          ],
-          [
-            6.592,
-            0.78
-          ],
-          [
-            7.518,
-            0.77
-          ],
-          [
-            7.588,
-            0.65
-          ],
-          [
-            7.762,
-            0.72
-          ],
-          [
-            8.299,
-            0.81
-          ],
-          [
-            8.394,
-            0.75
-          ],
-          [
-            8.514,
-            0.89
-          ],
-          [
-            8.623,
-            0.99
-          ],
-          [
-            8.723,
-            0.87
-          ],
-          [
-            8.816,
-            0.89
-          ],
-          [
-            8.871,
-            0.99
-          ],
-          [
-            8.902,
-            0.97
-          ],
-          [
-            8.971,
-            0.96
-          ],
-          [
-            10,
-            1.2
-          ],
-          [
-            10.294,
-            1.22
-          ],
-          [
-            10.561,
-            1.03
-          ],
-          [
-            10.726,
-            1.05
-          ],
-          [
-            10.886,
+            2.618,
             1.09
           ],
           [
-            11.56,
-            0.95
+            3.0,
+            1.01
           ],
           [
-            11.733,
+            4.308,
+            0.94
+          ],
+          [
+            6.483,
+            0.86
+          ],
+          [
+            6.604,
+            0.83
+          ],
+          [
+            7.533,
+            0.85
+          ],
+          [
+            7.603,
+            0.81
+          ],
+          [
+            7.778,
+            0.82
+          ],
+          [
+            8.311,
+            0.85
+          ],
+          [
+            8.406,
             0.87
           ],
           [
-            11.793,
-            1.03
+            8.527,
+            0.92
           ],
           [
-            12.026,
+            8.637,
+            0.87
+          ],
+          [
+            8.72,
+            0.89
+          ],
+          [
+            8.814,
+            0.92
+          ],
+          [
+            8.87,
+            0.91
+          ],
+          [
+            8.901,
+            0.91
+          ],
+          [
+            8.97,
+            1.06
+          ],
+          [
+            10.0,
+            1.13
+          ],
+          [
+            10.294,
+            1.08
+          ],
+          [
+            10.561,
+            1.01
+          ],
+          [
+            10.726,
+            0.99
+          ],
+          [
+            10.886,
+            0.97
+          ],
+          [
+            11.56,
             0.9
           ],
           [
+            11.733,
+            0.95
+          ],
+          [
+            11.793,
+            0.98
+          ],
+          [
+            12.026,
+            0.95
+          ],
+          [
             12.158,
-            0.83
+            0.96
           ],
           [
             12.297,
@@ -927,39 +927,39 @@ window.SLIDES = [
           ],
           [
             12.427,
-            0.9
-          ],
-          [
-            12.556,
             0.82
           ],
           [
-            12.631,
-            0.81
-          ],
-          [
-            12.74,
-            0.75
-          ],
-          [
-            12.898,
-            0.64
-          ],
-          [
-            12.995,
-            0.7
-          ],
-          [
-            14,
+            12.556,
             0.8
           ],
           [
-            15.889,
-            0.89
+            12.631,
+            0.77
           ],
           [
-            16,
-            0.96
+            12.74,
+            0.74
+          ],
+          [
+            12.898,
+            0.78
+          ],
+          [
+            12.995,
+            0.84
+          ],
+          [
+            14.0,
+            0.85
+          ],
+          [
+            15.889,
+            0.85
+          ],
+          [
+            16.0,
+            0.85
           ]
         ]
       }
@@ -1271,7 +1271,7 @@ window.SLIDES = [
       },
       {
         "t": "07:49",
-        "e": "不帰キレットを通過（CT比0.44）",
+        "e": "不帰キレットを通過",
         "wp": "不帰キレット"
       },
       {
@@ -1327,7 +1327,7 @@ window.SLIDES = [
       },
       {
         "t": "07:56",
-        "e": "八峰キレットを早朝に通過（CT比0.56）",
+        "e": "八峰キレットを早朝に通過",
         "wp": "八峰キレット"
       },
       {
@@ -1876,7 +1876,7 @@ window.SLIDES = [
     "parts": [
       {
         "title": "日別行動データ",
-        "html": "<div class=\"dpg\"><div class=\"sec\">振り返り</div><h1>日別行動データ</h1><table><tr><th>Day</th><th>日付</th><th>CP</th><th>距離</th><th>登り</th><th>行動</th><th>移動</th><th>休憩率</th></tr><tr><td>1</td><td>7/25</td><td>笠ヶ岳・双六岳・三俣蓮華岳</td><td>26.7km</td><td>+3207m</td><td>19.1h</td><td>15.7h</td><td>18%</td></tr><tr><td>2</td><td>7/26</td><td>黒部五郎岳・薬師岳</td><td>20.9km</td><td>+1844m</td><td>16.0h</td><td>13.1h</td><td>18%</td></tr><tr><td>3</td><td>7/27</td><td>立山</td><td>15.3km</td><td>+1966m</td><td>13.1h</td><td>10.2h</td><td>22%</td></tr><tr><td>4</td><td>7/28</td><td>–</td><td>10.2km</td><td>+1191m</td><td>8.3h</td><td>5.8h</td><td>31%</td></tr><tr><td>5</td><td>7/29</td><td>白馬岳</td><td>10.9km</td><td>+1216m</td><td>6.7h</td><td>6.0h</td><td>10%</td></tr><tr><td>6</td><td>7/30</td><td>唐松岳</td><td>8.1km</td><td>+902m</td><td>5.7h</td><td>4.6h</td><td>20%</td></tr><tr><td>7</td><td>7/31</td><td>五竜岳・鹿島槍ヶ岳・爺ヶ岳</td><td>15.8km</td><td>+1830m</td><td>12.5h</td><td>9.1h</td><td>27%</td></tr><tr><td>8</td><td>8/1</td><td>針ノ木岳・蓮華岳</td><td>16.3km</td><td>+1737m</td><td>14.4h</td><td>11.3h</td><td>22%</td></tr><tr><td>9</td><td>8/2</td><td>烏帽子岳・野口五郎岳・水晶岳・鷲羽岳</td><td>44.3km</td><td>+3790m</td><td>27.6h</td><td>23.9h</td><td>14%</td></tr><tr class=\"rest\"><td>10</td><td>8/3</td><td></td><td>休息日</td><td></td><td></td><td></td><td></td></tr><tr><td>11</td><td>8/4</td><td>南岳・中岳・大喰岳・槍ヶ岳</td><td>22.0km</td><td>+2988m</td><td>15.8h</td><td>11.8h</td><td>26%</td></tr><tr><td>12</td><td>8/5</td><td>大天井岳・常念岳・蝶ヶ岳</td><td>25.8km</td><td>+2412m</td><td>17.3h</td><td>14.7h</td><td>15%</td></tr><tr><td>13</td><td>8/6</td><td>北穂高岳・涸沢岳・奥穂高岳・前穂高岳・焼岳</td><td>25.2km</td><td>+2831m</td><td>22.0h</td><td>14.8h</td><td>33%</td></tr><tr class=\"rest\"><td>14</td><td>8/7</td><td></td><td>移動日</td><td></td><td></td><td></td><td></td></tr><tr><td>15</td><td>8/8</td><td>–</td><td>5.1km</td><td>+569m</td><td>2.6h</td><td>2.6h</td><td>0%</td></tr><tr><td>16</td><td>8/9</td><td>剱岳</td><td>1.9km</td><td>+578m</td><td>2.7h</td><td>2.7h</td><td>0%</td></tr></table></div>",
+        "html": "<div class=\"dpg\"><div class=\"sec\">振り返り</div><h1>日別行動データ</h1><table><tr><th>Day</th><th>日付</th><th>CP</th><th>距離</th><th>登り</th><th>行動</th><th>移動</th><th>休憩回数</th><th>休憩率</th></tr><tr><td>1</td><td>7/25</td><td>笠ヶ岳・双六岳・三俣蓮華岳</td><td>26.7km</td><td>+3207m</td><td>19.1h</td><td>17.5h</td><td>10回</td><td>9%</td></tr><tr><td>2</td><td>7/26</td><td>黒部五郎岳・薬師岳</td><td>20.9km</td><td>+1844m</td><td>16.0h</td><td>14.1h</td><td>8回</td><td>12%</td></tr><tr><td>3</td><td>7/27</td><td>立山</td><td>15.3km</td><td>+1966m</td><td>13.1h</td><td>11.5h</td><td>9回</td><td>13%</td></tr><tr><td>4</td><td>7/28</td><td>–</td><td>10.2km</td><td>+1191m</td><td>8.3h</td><td>6.0h</td><td>4回</td><td>28%</td></tr><tr><td>5</td><td>7/29</td><td>白馬岳</td><td>10.9km</td><td>+1216m</td><td>6.7h</td><td>6.4h</td><td>1回</td><td>4%</td></tr><tr><td>6</td><td>7/30</td><td>唐松岳</td><td>8.1km</td><td>+902m</td><td>5.7h</td><td>5.4h</td><td>3回</td><td>6%</td></tr><tr><td>7</td><td>7/31</td><td>五竜岳・鹿島槍ヶ岳・爺ヶ岳</td><td>15.8km</td><td>+1830m</td><td>12.5h</td><td>10.9h</td><td>10回</td><td>13%</td></tr><tr><td>8</td><td>8/1</td><td>針ノ木岳・蓮華岳</td><td>16.3km</td><td>+1737m</td><td>14.4h</td><td>12.8h</td><td>8回</td><td>11%</td></tr><tr><td>9</td><td>8/2</td><td>烏帽子岳・野口五郎岳・水晶岳・鷲羽岳</td><td>44.3km</td><td>+3790m</td><td>27.6h</td><td>25.7h</td><td>10回</td><td>7%</td></tr><tr class=\"rest\"><td>10</td><td>8/3</td><td></td><td>休息日</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>11</td><td>8/4</td><td>南岳・中岳・大喰岳・槍ヶ岳</td><td>22.0km</td><td>+2988m</td><td>15.8h</td><td>14.3h</td><td>6回</td><td>10%</td></tr><tr><td>12</td><td>8/5</td><td>大天井岳・常念岳・蝶ヶ岳</td><td>25.8km</td><td>+2412m</td><td>17.3h</td><td>15.3h</td><td>10回</td><td>11%</td></tr><tr><td>13</td><td>8/6</td><td>北穂高岳・涸沢岳・奥穂高岳・前穂高岳・焼岳</td><td>25.2km</td><td>+2831m</td><td>22.0h</td><td>18.7h</td><td>19回</td><td>15%</td></tr><tr class=\"rest\"><td>14</td><td>8/7</td><td></td><td>移動日</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>15</td><td>8/8</td><td>–</td><td>5.1km</td><td>+569m</td><td>2.6h</td><td>2.6h</td><td>0回</td><td>0%</td></tr><tr><td>16</td><td>8/9</td><td>剱岳</td><td>1.9km</td><td>+578m</td><td>2.7h</td><td>2.7h</td><td>0回</td><td>0%</td></tr><tr class=\"sum\"><td></td><td></td><td>全体平均（行動14日）</td><td>17.8km</td><td>+1933m</td><td>13.1h</td><td>11.7h</td><td>7.0回</td><td>11%</td></tr></table><div class=\"ana\"><b>休憩の内訳</b>　計20.1h・98回　15分未満 <i>49%</i>（73回）　15〜30分 <i>38%</i>（23回）　30分以上 <i>13%</i>（2回）</div></div>",
         "dur": 15
       }
     ]
@@ -1891,7 +1891,7 @@ window.SLIDES = [
     "parts": [
       {
         "title": "計画の答え合わせと振り返り",
-        "html": "<div class=\"dpg\"><div class=\"sec\">振り返り</div><h1>計画の答え合わせと振り返り</h1>\n<p class=\"lead\">CT比　移動 <b>0.90</b>（計画内）／ 休憩込み <i>1.15</i> — 休憩40時間が鍵</p>\n<div class=\"g2\"><div class=\"fast\"><h2>速かった区間</h2><div class=\"row\"><span class=\"v\">0.35</span><span>北穂高小屋 → 涸沢岳</span></div><div class=\"row\"><span class=\"v\">0.44</span><span>不帰キレット → 唐松岳</span></div><div class=\"row\"><span class=\"v\">0.52</span><span>槍平 → 南岳新道</span></div><div class=\"row\"><span class=\"v\">0.56</span><span>八峰キレット → 鹿島槍</span></div><div class=\"row\"><span class=\"v\">0.56</span><span>スゴ乗越 → 越中沢岳</span></div></div>\n<div class=\"slow\"><h2>遅かった区間</h2><div class=\"row\"><span class=\"v\">1.51</span><span>岳沢小屋 → 河童橋</span></div><div class=\"row\"><span class=\"v\">1.49</span><span>鹿島槍 → 種池山荘</span></div><div class=\"row\"><span class=\"v\">1.47</span><span>双六 → 新穂高</span></div><div class=\"row\"><span class=\"v\">1.47</span><span>ヒュッテ大槍 → ヒュッテ西岳</span></div><div class=\"row\"><span class=\"v\">1.42</span><span>黒部五郎岳 → 中俣乗越</span></div></div></div>\n<div class=\"g2\" style=\"margin-top:calc(var(--u) * 1.8)\"><div class=\"card g\"><h2 style=\"color:#7ee2a8\">よかったこと</h2><ul><li>早朝・夜間出発で難所を日の出直後に通過</li><li>歩行スピードは計画内（移動 0.90）</li><li>剱岳の「後回し作戦」で悪天候を回避</li><li>救助要請に適切に行動できた</li></ul></div>\n<div class=\"card a\"><h2 style=\"color:#ffd27a\">次への課題</h2><ul><li>行動中の体温管理（熱中症気味）</li><li>水の計画（五色ヶ原を通過）</li><li>後半の疲労管理（休憩率33%）</li><li>長距離行動時の栄養補給（44km）</li><li>足のマメや痛みで、下りでペースが出ない</li></ul></div></div></div>",
+        "html": "<div class=\"dpg\"><div class=\"sec\">振り返り</div><h1>計画の答え合わせと振り返り</h1>\n<p class=\"lead\">CT比　移動 <b>0.91</b>　休憩込み <i>1.00</i></p>\n<div class=\"g2\"><div class=\"fast\"><h2>速かった区間</h2><div class=\"row\"><span class=\"v\">0.72</span><span class=\"n\">涸沢小屋 → 北穂高岳</span><span class=\"c\">（行きたかった場所）</span></div><div class=\"row\"><span class=\"v\">0.74</span><span class=\"n\">高瀬ダム → 烏帽子小屋</span><span class=\"c\">（早朝の気持ちの良い登り）</span></div><div class=\"row\"><span class=\"v\">0.75</span><span class=\"n\">横尾 → 涸沢ヒュッテ</span><span class=\"c\">（知っている道）</span></div><div class=\"row\"><span class=\"v\">0.81</span><span class=\"n\">槍平小屋 → 南岳小屋</span><span class=\"c\">（休息日後で元気）</span></div><div class=\"row\"><span class=\"v\">0.81</span><span class=\"n\">焼岳登山口 → 焼岳小屋</span><span class=\"c\">（早く帰りたい一心）</span></div></div>\n<div class=\"slow\"><h2>遅かった区間</h2><div class=\"row\"><span class=\"v\">1.31</span><span class=\"n\">北薬師岳 → スゴ乗越小屋</span><span class=\"c\">（薬師岳の暴風雨でヘロヘロ）</span></div><div class=\"row\"><span class=\"v\">1.21</span><span class=\"n\">双六 → 新穂高</span><span class=\"c\">（最長日、眠気MAX）</span></div><div class=\"row\"><span class=\"v\">1.17</span><span class=\"n\">大天荘 → 常念小屋</span><span class=\"c\">（深夜出発で眠気）</span></div><div class=\"row\"><span class=\"v\">1.16</span><span class=\"n\">三俣山荘 → 双六小屋</span><span class=\"c\">（最長日、疲れと足のマメ）</span></div><div class=\"row\"><span class=\"v\">1.15</span><span class=\"n\">太郎平小屋 → 薬師岳</span><span class=\"c\">（暴風雨）</span></div></div></div>\n<div class=\"g2\" style=\"margin-top:calc(var(--u) * 1.8)\"><div class=\"card g\"><h2 style=\"color:#7ee2a8\">よかったこと</h2><ul><li>早朝・夜間出発の行動パターンで進められた</li><li>剱岳の「後回し作戦」で、悪天候を回避</li><li>救助要請に適切に行動でき、その後のプランも立て直せた</li><li>休憩を短くして、動き続けることができた</li><li>予備日をPhaseごとに1日とっていたので、休暇内に収まった</li></ul></div>\n<div class=\"card a\"><h2 style=\"color:#ffd27a\">次への課題</h2><ul><li>マメ・足の腫れで下りが遅くなる → 靴を変えたい</li><li>長時間行動時の栄養補給 → 胃腸が疲れても食べられるものを探す</li><li>計画のCT比は少し背伸びだった → 体力をつける、荷物を減らす</li></ul></div></div></div>",
         "dur": 15
       }
     ]

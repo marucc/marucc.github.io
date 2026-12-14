@@ -19,8 +19,8 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; colo
 .slide.on .bg img { animation: zoom calc(var(--sec) * 1s) linear forwards; }
 @keyframes zoom { from { transform: scale(1); } to { transform: scale(1.05); } }
 .shade { z-index: 1; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.82) 0%, rgba(0,0,0,.55) 22%, rgba(0,0,0,0) 48%), linear-gradient(to bottom, rgba(0,0,0,.35), rgba(0,0,0,0) 14%); }
-.chips { z-index: 6; position: absolute; top: calc(var(--u) * 2.2); left: calc(var(--u) * 2.6); right: calc(var(--u) * 2.6); display: flex; gap: calc(var(--u) * .9); align-items: center; }
-.chip { background: rgba(10,16,28,.8); border-radius: 99px; padding: calc(var(--u) * .5) calc(var(--u) * 1.3); font-size: calc(var(--u) * 1.15); letter-spacing: .02em; white-space: nowrap; }
+.chips { z-index: 6; position: absolute; top: calc(var(--u) * 2.2); left: calc(var(--u) * 2.6); right: calc(var(--u) * 2.6); display: flex; gap: calc(var(--u) * .55); align-items: center; }
+.chip { background: rgba(10,16,28,.8); border-radius: 99px; padding: calc(var(--u) * .3) calc(var(--u) * .8); font-size: calc(var(--u) * .75); letter-spacing: .02em; white-space: nowrap; }
 .book { position: absolute; z-index: 5; left: calc(var(--u) * 2.2); bottom: calc(var(--u) * 1.5); font-size: calc(var(--u) * 1.25); font-weight: 600; letter-spacing: .08em; color: rgba(255,255,255,.62); text-shadow: 0 1px 6px rgba(0,0,0,.7); pointer-events: none; }
 .book span { margin-left: .9em; font-weight: 500; letter-spacing: .04em; opacity: .85; }
 .chip.sec { background: rgba(255,255,255,.2); color: rgba(255,255,255,.9); }
@@ -31,7 +31,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; colo
 /* 自動再生中はタイマーに ▶ を付けて文字を黄色にする（ボタンは押すと起きること、タイマーは状態を表す） */
 .tm.run { color: #fbbf24; }
 /* 2ページ目以降は、再生・時間・ページを常に半透過にし、マウスを乗せたときだけはっきり出す */
-.slide:not(.first) .chips .chip:not(.sp) { opacity: .6; transition: opacity .2s; }
+.slide:not(.first) .chips .chip:not(.sp) { opacity: .4; transition: opacity .2s; }
 .slide:not(.first) .chips .chip:not(.sp):hover { opacity: 1; }
 .tm.run::before { content: '▶'; margin-right: .5em; }
 /* スマホ操作との接続表示（PAUSE の左の丸）。?room= を付けて開いたときだけ出す。灰=未接続 / 緑=接続中 / 橙=接続確認 / 青=操作を受信 / 赤=切断 */
@@ -40,9 +40,9 @@ html[data-ro] .playbtn, html[data-ro] .hint { display: none; }
 .rdot { display: none; }
 html[data-rs] .rdot { display: inline-flex; align-items: center; gap: calc(var(--u) * .6); }
 /* スマホの「接続確認」で出る番号（運営が、自分の画面の番号をスマホで選ぶ） */
-.rdot b { font-size: calc(var(--u) * 1.3); font-weight: 600; color: rgba(255,255,255,.55); line-height: 1; }
+.rdot b { font-size: calc(var(--u) * .8); font-weight: 600; color: rgba(255,255,255,.55); line-height: 1; }
 .rdot b:empty { display: none; }
-.rdot i { width: calc(var(--u) * 1.3); height: calc(var(--u) * 1.3); border-radius: 50%; background: #5b6472; transition: background .15s, box-shadow .15s; }
+.rdot i { width: calc(var(--u) * .8); height: calc(var(--u) * .8); border-radius: 50%; background: #5b6472; transition: background .15s, box-shadow .15s; }
 html[data-rs=on] .rdot i { background: #2fd27a; box-shadow: 0 0 0 calc(var(--u) * .3) rgba(47,210,122,.27); }
 html[data-rs=ping] .rdot i { background: #ffb020; box-shadow: 0 0 0 calc(var(--u) * .5) rgba(255,176,32,.4); }
 html[data-rs=cmd] .rdot i { background: #4da3ff; box-shadow: 0 0 0 calc(var(--u) * .5) rgba(77,163,255,.4); }
@@ -229,16 +229,24 @@ html[data-rs=lost] .rdot i { background: #ff4d4d; box-shadow: 0 0 0 calc(var(--u
 .dpg th:nth-child(-n+3), .dpg td:nth-child(-n+3) { text-align: left; }
 .dpg td:first-child { font-weight: 800; color: #ffd27a; }
 .dpg tr.rest td { color: rgba(255,255,255,.62); }
+.dpg tr.sum td { font-weight: 800; color: #7ee2a8; border-top: calc(var(--u) * .2) solid rgba(126,226,168,.6); border-bottom: 0; }
+.dpg .ana { margin-top: calc(var(--u) * .9); font-size: calc(var(--u) * 1.7); line-height: 1.5; text-shadow: 0 1px 8px rgba(0,0,0,.7); }
+.dpg .ana b { color: #8ab4ff; } .dpg .ana i { font-style: normal; color: #ffd27a; font-weight: 800; }
 .dpg tr.sep td { text-align: center; font-size: calc(var(--u) * 1.4); color: rgba(255,255,255,.62); background: rgba(255,255,255,.07); padding: calc(var(--u) * .08); font-weight: 400; }
 .dpg .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 2.4); }
-.dpg h2 { margin: 0 0 calc(var(--u) * .5); font-size: calc(var(--u) * 2); font-weight: 800; }
-.dpg .row { display: flex; align-items: baseline; gap: calc(var(--u) * 1.4); font-size: calc(var(--u) * 1.8); line-height: 1.5; text-shadow: 0 1px 8px rgba(0,0,0,.7); }
-.dpg .row .v { width: calc(var(--u) * 4.6); text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dpg .lead + .g2 { margin-top: calc(var(--u) * .6); }
+.dpg .g2 + .g2 { margin-top: calc(var(--u) * 1.2); }
+.dpg h2 { margin: 0 0 calc(var(--u) * .8); font-size: calc(var(--u) * 2); font-weight: 800; }
+.dpg .fast, .dpg .slow { display: grid; grid-template-columns: calc(var(--u) * 3.6) auto 1fr; column-gap: calc(var(--u) * 1); align-items: baseline; }
+.dpg .fast h2, .dpg .slow h2 { grid-column: 1 / -1; }
+.dpg .row { display: contents; font-size: calc(var(--u) * 1.5); line-height: 1.65; text-shadow: 0 1px 8px rgba(0,0,0,.7); }
+.dpg .row .v { width: calc(var(--u) * 3.6); text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dpg .row .n, .dpg .row .c { white-space: nowrap; }
 .dpg .fast .v, .dpg .fast h2 { color: #7ee2a8; } .dpg .slow .v, .dpg .slow h2 { color: #ffd27a; }
-.dpg .card { padding: calc(var(--u) * 1) calc(var(--u) * 1.6); border-radius: calc(var(--u) * 1); background: rgba(255,255,255,.08); border-left: calc(var(--u) * .35) solid; }
+.dpg .card { padding: calc(var(--u) * 1.1) calc(var(--u) * 1.4); border-radius: calc(var(--u) * 1); background: rgba(255,255,255,.08); border-left: calc(var(--u) * .35) solid; }
 .dpg .card.g { border-color: #7ee2a8; } .dpg .card.a { border-color: #ffd27a; }
 .dpg .card ul { margin: 0; padding: 0; list-style: none; }
-.dpg .card li { position: relative; padding-left: 1.1em; font-size: calc(var(--u) * 1.65); line-height: 1.5; text-shadow: 0 1px 8px rgba(0,0,0,.7); }
+.dpg .card li { position: relative; padding-left: 1.1em; font-size: calc(var(--u) * 1.4); line-height: 1.65; text-shadow: 0 1px 8px rgba(0,0,0,.7); }
 .dpg .card li::before { content: '•'; position: absolute; left: 0; color: #8ab4ff; }
 /* vidph: 画面は動画、PDF は特徴的なキャプチャ2枚 */
 .it-ph.vidph { left: calc(50% + var(--u) * 17); width: calc(var(--u) * 21.1); top: calc(var(--u) * 5.6); height: calc(var(--u) * 47); transform: none; display: flex; gap: calc(var(--u) * 1.6); }
@@ -845,7 +853,7 @@ function ctLegend(s) {
   if (!lg || lg.some(l => l.c)) return '';   // 車の移動（休息日）は CT比ではないので凡例を出さない
   const [lo, hi] = CT_RANGE, n = 12;
   const grad = Array.from({ length: n + 1 }, (_, k) => ctColor(lo + (hi - lo) * k / n)).join(',');
-  const ticks = CT_TICKS.map(v => `<b style="left:${((v - lo) / (hi - lo) * 100).toFixed(1)}%">${v.toFixed(1)}</b>`).join('');
+  const ticks = '<b style="left:0;transform:none">速い</b><b style="right:0;transform:none">遅い</b>';
   return `<div class="ct-lg${isNaN(+s.view) || +s.view > 1 ? ' keep' : ''}"><span class="h">CT比</span><div class="scale"><i style="background:linear-gradient(to right,${grad})"></i>${ticks}</div></div>`;
 }
 // 写真の散らばり位置（1枚目から順に左上・右・下）
@@ -1106,11 +1114,26 @@ function show(n, tt) {
   hold = cur === 0 && !tt && !auto;
 }
 
-function showPage(p) {
+function pageSlot(p) {
   let i = PAGE0.length - 1;
   while (i > 0 && PAGE0[i] >= p) i--;
-  const k = Math.min(Math.max(p - 1 - PAGE0[i], 0), SLIDES[i].parts.length - 1);
+  return [i, Math.min(Math.max(p - 1 - PAGE0[i], 0), SLIDES[i].parts.length - 1)];
+}
+function showPage(p) {
+  const [i, k] = pageSlot(p);
   show(i, k ? partStart(i, k) : SLIDES[i].head || 0);
+}
+// 前の操作から RAPID_MS 以内に続けて押されたときは、動きの途中（前のページから続く動き・次のページへ移る動き）を飛ばして、1回で1ページ動く
+const RAPID_MS = 1000;
+let lastNav = 0;
+function isRapid() { const n = performance.now(), r = n - lastNav < RAPID_MS; lastNav = n; return r; }
+// 前のページへ。日別ページは、動きが終わった完成した状態で出す
+function backPage() {
+  const p = curPage();
+  if (p <= 1) return;
+  const [i, k] = pageSlot(p - 1), S = SLIDES[i];
+  const done = k === S.parts.length - 1 && (S.layout === 'day' || (SLIDES[i + 1] && SLIDES[i + 1].layout === 'day'));
+  show(i, done ? S.dur - (S.exit || 0) - .001 : k ? partStart(i, k) : S.head || 0);
 }
 // 今の再生位置が属するページ番号。日別スライドの冒頭（前のページから続く動き）は、前のページの最後
 function curPage() {
@@ -1119,6 +1142,7 @@ function curPage() {
 }
 function next() {
   startClock();
+  const rapid = isRapid();
   if (hold) {
     hold = false; last = performance.now();
     // スマホ操作では、最初の見せ場が段の頭すぐ（表紙のメニュー表示）にあれば、開始の操作でそこまで進める
@@ -1126,6 +1150,7 @@ function next() {
     if (first && first.force) t = first.t;
     return;
   }
+  if (rapid && !stepMode()) { if (curPage() < PAGES) showPage(curPage() + 1); return; }
   const k = partAt(cur, t);
   const stop = stepMode() && stopsIn(cur, k).find(s => s.t > t);
   if (t < (SLIDES[cur].head || 0)) t = SLIDES[cur].head;   // 前のページから続く動きの途中なら、その動きの終わりへ
@@ -1138,6 +1163,7 @@ function next() {
   } else show(cur + 1);
 }
 function prev() {
+  if (isRapid() && !stepMode()) { backPage(); return; }
   const k = partAt(cur, t);
   if (stepMode()) {
     // スマホ操作中: 出した見せ場を 1 つ引っ込める。なければ前のページの完成した状態へ戻る
@@ -1176,16 +1202,22 @@ function render() {
   setText(pb.querySelector('.ico'), auto ? '⏸' : '▶');
   setText(pb.querySelector('.act'), auto ? 'PAUSE' : 'START');
   // CSSアニメーション（表紙・写真のズーム等）も再生位置を t に同期させ、停止中は止める
+  // 読み取り（playState・タイミング）を全部先に済ませ、書き換えは最後にまとめる。1本ずつ「読む→書く」を繰り返すと、そのたびにスタイルが再計算され、ページを開いた最初の1コマが 1 秒以上かかる
+  const todo = [];
   s.getAnimations({ subtree: true }).forEach(an => {
     if (!(an instanceof CSSAnimation)) return;
-    if (an.playState === 'running') an.pause();
+    const running = an.playState === 'running';
     // 前の日から続く冒頭の動き（carry・前の日の線の色替え）は off でずらさず、再生位置そのままの時刻で動かす（負の時間にすると始まらないため、既存の動きの方をずらしている）
     const tg = SLIDES[cur].off < 0 && an.effect && an.effect.target, ab = tg && (tg.closest('.carry, .abs'));
     const ct = (t + (ab ? 0 : SLIDES[cur].off || 0)) * 1000;
     // 始まる前・終わった後の動きは、同じ状態のままなら書き換えない（地図の線など 1000 本以上あり、毎コマ全部書くと重い）
     if (an._end === undefined) { const g = an.effect.getComputedTiming(); an._end = g.endTime; an._del = g.delay; }
     const st = ct <= an._del ? 0 : ct >= an._end ? 2 : 1;
-    if (st !== 1 && an._st === st && an.playState === 'paused') return;
+    if (st !== 1 && an._st === st && !running && an.playState === 'paused') return;
+    todo.push([an, running, st, ct]);
+  });
+  todo.forEach(([an, running, st, ct]) => {
+    if (running) an.pause();
     an._st = st;
     an.currentTime = ct;
   });
