@@ -13,7 +13,8 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #000; colo
 .slide.on { opacity: 1; pointer-events: auto; }
 .slide.on.out { opacity: 0; pointer-events: none; }
 .bg { z-index: 0; position: absolute; inset: 0; background: var(--grad); }
-.bg::after { content: attr(data-hint); position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); text-align: center; font-size: calc(var(--u) * 1.6); line-height: 1.8; color: rgba(255,255,255,.28); white-space: pre-line; }
+.bg::after { content: "Loading..."; position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); text-align: center; font-size: calc(var(--u) * 1.6); line-height: 1.8; color: rgba(255,255,255,.28); white-space: pre-line; }
+.bg.miss::after { content: attr(data-hint); }
 .bg.has::after { display: none; }
 .bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1); }
 .slide.on .bg img { animation: zoom calc(var(--sec) * 1s) linear forwards; }
@@ -175,7 +176,8 @@ html[data-rs=lost] .rdot i { background: #ff4d4d; box-shadow: 0 0 0 calc(var(--u
 .slide.on .ov-zoom text { animation: ov-fade .8s ease 2.4s both; }
 .ov-pn { position: absolute; z-index: 3; }
 .ov-photo { position: absolute; left: calc(var(--u) * 46); top: calc(var(--u) * 10.8); width: calc(var(--u) * 30); height: calc(var(--u) * 18); background: linear-gradient(160deg, #1b2a41, #324a5f); border: calc(var(--u) * .3) solid #f3f1ea; box-shadow: 0 .6cqw 2cqw rgba(0,0,0,.5); transform: rotate(-1.2deg); overflow: hidden; }
-.ov-photo::after { content: attr(data-hint); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; font-size: calc(var(--u) * 1.5); line-height: 1.8; color: rgba(255,255,255,.35); white-space: pre-line; }
+.ov-photo::after { content: "Loading..."; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; font-size: calc(var(--u) * 1.5); line-height: 1.8; color: rgba(255,255,255,.35); white-space: pre-line; }
+.ov-photo.miss::after { content: attr(data-hint); }
 .ov-photo.has::after { display: none; }
 .ov-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .slide.on .ov-photo { animation: ov-photo .9s ease 2.6s both; }
@@ -188,7 +190,8 @@ html[data-rs=lost] .rdot i { background: #ff4d4d; box-shadow: 0 0 0 calc(var(--u
 .slide.on .dy-title { animation: ov-fade .8s ease both; animation-delay: var(--d); }
 .ph { position: absolute; left: calc(var(--u) * 46); top: calc(var(--u) * 16.4); width: calc(var(--u) * 51); height: calc(var(--u) * 35); }
 .ph-i { position: absolute; inset: 0; background: linear-gradient(160deg, #1b2a41, #324a5f); border: calc(var(--u) * .3) solid #f3f1ea; box-shadow: 0 4px 12px rgba(0,0,0,.5); overflow: hidden; }
-.ph-i::after { content: attr(data-hint); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; font-size: calc(var(--u) * 1.5); line-height: 1.8; color: rgba(255,255,255,.35); white-space: pre-line; }
+.ph-i::after { content: "Loading..."; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; font-size: calc(var(--u) * 1.5); line-height: 1.8; color: rgba(255,255,255,.35); white-space: pre-line; }
+.ph-i.miss::after { content: attr(data-hint); }
 .ph-i.has::after { display: none; }
 .ph-i img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--op, 50% 50%); }
 .slide.on .ph-i, .slide.on .it-ph .ph-i { will-change: transform, opacity; backface-visibility: hidden; }
@@ -1014,7 +1017,8 @@ SLIDES.forEach((s, i) => {
     <div class="bar live"><i></i></div>`;
   deck.appendChild(el);
   const load = (bg, name) => (function tryLoad(k) {
-    if (!bg || k >= EXTS.length) return;
+    if (!bg) return;
+    if (k >= EXTS.length) { bg.classList.add('miss'); return; }
     const img = new Image();
     img.onload = () => { bg.classList.add('has'); bg.appendChild(img); };
     img.onerror = () => tryLoad(k + 1);
