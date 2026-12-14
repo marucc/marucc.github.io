@@ -424,13 +424,15 @@ html[data-rs=lost] .rdot i { background: #ff4d4d; box-shadow: 0 0 0 calc(var(--u
 <script src="slides.js"></script>
 <script src="track.js"></script>
 <script src="overview.js"></script>
+<script src="imglist.js"></script>
 <script>
 // 写真は img/<id>.jpg（id は slides.js の各スライド）。無い間はグラデーション背景に置き場のメモを出す。
 const BOOK = '<div class="book">大北アルプス 2026 完踏記<span>@maru_cc</span></div>';
 const GRADS = ['#1b2a41,#324a5f', '#22303c,#4a5d6e', '#2b2a4c,#4a4e69', '#1f3b4d,#3d6b80', '#33302e,#6b5b4f', '#1d2d3a,#46687c'];
 const deck = document.getElementById('deck');
 const pad = n => String(n).padStart(2, '0');
-const EXTS = ['jpg', 'jpeg', 'png', 'webp'];
+// 一覧（imglist.js）にある画像だけを読み込む。ないものは取りに行かず、置き場所の目印（.miss）にする
+const IMG_HAVE = new Set(window.IMG_LIST || []);
 function fmt(sec) { sec = Math.round(sec); return pad(Math.floor(sec / 60)) + ':' + pad(sec % 60); }
 // 発表時間タイマー: 最初に Start（または →）を押した時から数え続ける。手動送り・停止でも止めない
 let clock0 = null, clockEnd = null;
@@ -1016,14 +1018,14 @@ SLIDES.forEach((s, i) => {
     ${ov ? ovFg(s) : dy ? dayFg(s) : cover ? coverFg(s) : intro ? introFg(s) : `<div class="text">${s.parts.map(p => `<div class="part"><h1>${p.title}</h1><ul>${p.b.map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`}
     <div class="bar live"><i></i></div>`;
   deck.appendChild(el);
-  const load = (bg, name) => (function tryLoad(k) {
+  const load = (bg, name) => {
     if (!bg) return;
-    if (k >= EXTS.length) { bg.classList.add('miss'); return; }
+    if (!IMG_HAVE.has(name)) { bg.classList.add('miss'); return; }
     const img = new Image();
     img.onload = () => { bg.classList.add('has'); bg.appendChild(img); };
-    img.onerror = () => tryLoad(k + 1);
-    img.src = `img/${name}.${EXTS[k]}`;
-  })(0);
+    img.onerror = () => bg.classList.add('miss');
+    img.src = `img/${name}.jpg`;
+  };
   load(el.querySelector('.bg') || el.querySelector('.ov-photo'), s.id);
   el.querySelectorAll('.ph-i:not(.map-i)').forEach(b => load(b, `${s.id}_${b.dataset.k}`));
   el.querySelectorAll('.doc[data-m]').forEach(b => load(b, `${s.id}_m${b.dataset.m}`));
