@@ -39,12 +39,12 @@
   const titleOf = (i, k) => strip((SLIDES[i].parts[k] || {}).title || SLIDES[i].title || SLIDES[i].sec || '');
   const pageTitle = p => titleOf(...loc(p));
 
-  // ページ一覧。steps は、そのページの見せ場の名前（スマホのページ一覧で、ページ内の位置も選べるようにする）
+  // ページ一覧。steps は、そのページの見せ場の名前（スマホのページ一覧で、ページ内の位置も選べるようにする）。marks は、動画のテロップが出る秒数と文言
   function pageList() {
     const out = [];
     for (let p = 1; p <= PAGES; p++) {
       const [i, k] = loc(p), ss = stopsIn(i, k);
-      out.push({ n: p, title: titleOf(i, k), sec: SLIDES[i].sec || '', steps: ss.map((s, j) => stopLabel(s, j, ss.length, i).label) });
+      out.push({ n: p, title: titleOf(i, k), sec: SLIDES[i].sec || '', steps: ss.map((s, j) => stopLabel(s, j, ss.length, i).label), marks: SLIDES[i].videoMarks || [] });
     }
     return out;
   }
@@ -83,11 +83,21 @@
     return pg > 1 ? { label: `前のページへ「${pageTitle(pg - 1)}」` } : null;
   }
 
+  // スマホのタイマー用。began: 最初のメニュー表示が済んだか（ここからタイマーが始まる）。
+  // curSec: 今のページの予定秒数、after: 次のページ以降の予定秒数の合計（どちらもページが変わるまで変わらない）
+  function clockInfo() {
+    const k = partAt(cur, t);
+    const began = cur > 0 || t >= TOC_AT - (SLIDES[0].off || 0);
+    let after = 0;
+    for (let i = cur; i < SLIDES.length; i++) for (let j = i === cur ? k + 1 : 0; j < SLIDES[i].parts.length; j++) after += pageSecs(SLIDES[i], j);
+    return { began, cur: pageSecs(SLIDES[cur], k), after: Math.round(after * 10) / 10 };
+  }
+
   function stateMsg() {
     const ss = stopsIn(cur, partAt(cur, t));
     const v = vidInfo();   // 動画があるページで、動画が始まっているときだけ。位置は 0.25 秒刻みにして、送る回数を抑える
     const vid = v ? { t: Math.round(v.t * 4) / 4, d: Math.round(v.d * 10) / 10, p: v.p } : null;
-    return { t: 'state', page: curPage(), pages: PAGES, auto, active, step: { i: ss.filter(s => s.t <= t).length, n: ss.length }, vid, next: nextInfo(), prev: prevInfo() };
+    return { t: 'state', page: curPage(), pages: PAGES, auto, active, step: { i: ss.filter(s => s.t <= t).length, n: ss.length }, vid, clk: clockInfo(), next: nextInfo(), prev: prevInfo() };
   }
 
   const send = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
