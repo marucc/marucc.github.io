@@ -1330,6 +1330,6 @@ const h = parseInt(location.hash.slice(1));
 showPage(isNaN(h) ? 1 : h);
 requestAnimationFrame(now => { last = now; tick(now); });
 </script>
-<script src="remote.js"></script>
+<!-- 公開版はスマホ操作（WebSocket）と接続アイコンを使わない: <script src="remote.js"></script> -->
 </body>
 </html>
